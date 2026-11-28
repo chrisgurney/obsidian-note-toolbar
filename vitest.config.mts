@@ -44,5 +44,12 @@ export default defineConfig({
 		environment: 'jsdom',
 		include: ['tests/unit/**/*.test.ts'],
 		setupFiles: ['obsidian-test-mocks/vitest-setup', 'tests/setup.ts'],
+		// Code coverage, reported internally (no thresholds yet).
+		coverage: {
+			provider: 'v8',
+			reporter: ['text', 'json-summary', 'html'],
+			include: ['src/**/*.ts'],
+			exclude: ['src/version.ts'],
+		},
 	},
 });
