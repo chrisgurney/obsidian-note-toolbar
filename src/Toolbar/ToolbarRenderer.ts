@@ -2,7 +2,7 @@ import { Rect } from "@codemirror/view";
 import NoteToolbarPlugin from "main";
 import { FrontMatterCache, getIcon, ItemView, MarkdownView, Menu, MenuItem, MenuPositionDef, Notice, Platform, setIcon, setTooltip, TFile, TFolder } from "obsidian";
 import { DefaultStyleType, ErrorBehavior, ItemType, LocalVar, MobileStyleType, OBSIDIAN_UI_ELEMENTS, PositionType, ScriptContext, t, ToggleUiStateType, ToolbarItemSettings, ToolbarSettings, ToolbarStyle, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW } from "Settings/NoteToolbarSettings";
-import { calcComponentVisToggles, getItemFallbackName, getViewId, hasStyle, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
+import { calcComponentVisToggles, getItemDisplayText, getItemFallbackName, getViewId, hasStyle, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
 
 // note: make sure CSS is updated if these are changed
 export enum TbarData {
@@ -915,20 +915,11 @@ export default class ToolbarRenderer {
 
 		for (const item of toolbar.items) {
 			// titles with unresolved variables can't be shown as-is: fall back
-			// to the tooltip if it has none, then to what the item does (as the
-			// toolbar does for accessible names), then to its link or command ID
+			// to the best var-free text for the item, then truncate what is
+			// left of a variable (e.g. a link containing one) with an ellipsis
 			let title = item.label || item.tooltip || '';
-			if (this.ntb.vars.hasVars(title)) {
-				title = (!this.ntb.vars.hasVars(item.tooltip ?? '') ? (item.tooltip ?? '') : '')
-					|| getItemFallbackName(this.ntb, item)
-					|| (item.linkAttr.type === ItemType.Command && item.linkAttr.commandId
-						? item.linkAttr.commandId
-						: item.link);
-				// a variable can still survive the fallbacks (e.g. a link
-				// containing one, with no fallback name): truncate it and
-				// mark the cut with an ellipsis
-				if (this.ntb.vars.hasVars(title) && title.length > 24) title = title.slice(0, 24) + '...';
-			}
+			if (this.ntb.vars.hasVars(title)) title = getItemDisplayText(this.ntb, item);
+			if (this.ntb.vars.hasVars(title) && title.length > 24) title = title.slice(0, 24) + '...';
 			resolvedMenuText.set(item.uuid, {
 				title,
 				resolvedLink: item.link

@@ -448,9 +448,7 @@ export function formatSidebarError(args: unknown[], callout?: string): string {
  */
 export function getItemText(ntb: NoteToolbarPlugin, toolbarItem: ToolbarItemSettings, ignoreVars: boolean = false): string {
 	if (ignoreVars) {
-		if (ntb.vars.hasVars(toolbarItem.label)) {
-			return ntb.vars.hasVars(toolbarItem.tooltip) ? '' : toolbarItem.tooltip ?? '';
-		}
+		return getItemDisplayText(ntb, toolbarItem);
 	}
     return toolbarItem.label || toolbarItem.tooltip || '';
 }
@@ -496,6 +494,26 @@ export function getItemFallbackName(ntb: NoteToolbarPlugin, item: ToolbarItemSet
 	// last resort: the icon's name, as words (e.g. "arrow-up" reads as "Arrow up")
 	return item.icon ? item.icon.replace(/-/g, ' ').replace(/^./, char => char.toLocaleUpperCase()) : '';
 
+}
+
+/**
+ * Returns the best display text for a toolbar item without resolving
+ * variables: the label if it has none, else the tooltip if it has none,
+ * else what the item does, else its link or command ID. Used where a title
+ * is needed synchronously and raw variables must not show.
+ * @param ntb Plugin instance.
+ * @param item ToolbarItemSettings to derive text for.
+ * @returns display text, or an empty string if nothing usable is available.
+ */
+export function getItemDisplayText(ntb: NoteToolbarPlugin, item: ToolbarItemSettings): string {
+	const label = item.label ?? '';
+	if (label && !ntb.vars.hasVars(label)) return label;
+	const tooltip = item.tooltip ?? '';
+	if (tooltip && !ntb.vars.hasVars(tooltip)) return tooltip;
+	return getItemFallbackName(ntb, item)
+		|| (item.linkAttr.type === ItemType.Command && item.linkAttr.commandId
+			? item.linkAttr.commandId
+			: item.link);
 }
 
 /**
