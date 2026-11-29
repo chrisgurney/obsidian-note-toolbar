@@ -707,7 +707,6 @@ export function putFocusInMenu() {
 		const downArrowEvent = new KeyboardEvent('keydown', {
 			key: 'ArrowDown',
 			code: 'ArrowDown',
-			keyCode: 40, // Note: keyCode is deprecated
 			bubbles: true,
 			cancelable: true
 		});
