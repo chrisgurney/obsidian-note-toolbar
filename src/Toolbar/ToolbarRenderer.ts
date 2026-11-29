@@ -914,9 +914,7 @@ export default class ToolbarRenderer {
 		}
 
 		for (const item of toolbar.items) {
-			// titles with unresolved variables can't be shown as-is: fall back
-			// to the best var-free text for the item, then truncate what is
-			// left of a variable (e.g. a link containing one) with an ellipsis
+			// titles with unresolved variables can't be shown as-is: fall back to the label or tooltip, and truncate if too long
 			let title = item.label || item.tooltip || '';
 			if (this.ntb.vars.hasVars(title)) title = getItemDisplayText(this.ntb, item);
 			if (this.ntb.vars.hasVars(title) && title.length > 24) title = title.slice(0, 24) + '...';
