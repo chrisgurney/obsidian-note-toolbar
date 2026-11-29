@@ -46,10 +46,7 @@ export default class VariableResolver {
                 // }
             }
             if (!hasVars && this.ntb.adapters.hasPlugin(ItemType.Templater)) {
-                // '<%' anywhere, not just at the start: a Templater marker
-                // mid-string is still a variable ('<%' is distinctive enough
-                // to match anywhere, unlike the Dataview inline prefix '=')
-                hasVars = s.includes('<%');
+                hasVars = s.trim().startsWith('<%');
             }
         }
         return hasVars;
