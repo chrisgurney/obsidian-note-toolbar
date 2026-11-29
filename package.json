@@ -14,6 +14,7 @@
     "check:i18n": "node build/check-i18n.mjs",
     "check:i18n-nbsp": "node build/check-i18n-nbsp.mjs",
     "check:skills": "node build/copy-skill-references.mjs --check",
+    "clean:cache": "node -e \"require('fs').rmSync('node_modules/.cache', { recursive: true, force: true })\"",
     "dev": "npm run prebuild && node esbuild.config.mjs",
     "docs": "node build/docs.mjs",
     "docs:watch": "node build/docs.mjs --watch",
