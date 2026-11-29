@@ -2,7 +2,7 @@ import { Rect } from "@codemirror/view";
 import NoteToolbarPlugin from "main";
 import { FrontMatterCache, getIcon, ItemView, MarkdownView, Menu, MenuItem, MenuPositionDef, Notice, Platform, setIcon, setTooltip, TFile, TFolder } from "obsidian";
 import { DefaultStyleType, ErrorBehavior, ItemType, LocalVar, MobileStyleType, OBSIDIAN_UI_ELEMENTS, PositionType, ScriptContext, t, ToggleUiStateType, ToolbarItemSettings, ToolbarSettings, ToolbarStyle, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW } from "Settings/NoteToolbarSettings";
-import { calcComponentVisToggles, getItemFallbackName, getViewId, hasStyle, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
+import { calcComponentVisToggles, getItemDisplayText, getItemFallbackName, getViewId, hasStyle, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
 
 // note: make sure CSS is updated if these are changed
 export enum TbarData {
@@ -914,8 +914,12 @@ export default class ToolbarRenderer {
 		}
 
 		for (const item of toolbar.items) {
+			// titles with unresolved variables can't be shown as-is: fall back to the label or tooltip, and truncate if too long
+			let title = item.label || item.tooltip || '';
+			if (this.ntb.vars.hasVars(title)) title = getItemDisplayText(this.ntb, item);
+			if (this.ntb.vars.hasVars(title) && title.length > 24) title = title.slice(0, 24) + '...';
 			resolvedMenuText.set(item.uuid, {
-				title: item.label || item.tooltip || '',
+				title,
 				resolvedLink: item.link
 			});
 
