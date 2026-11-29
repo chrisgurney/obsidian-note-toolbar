@@ -924,7 +924,10 @@ export default class ToolbarRenderer {
 					|| (item.linkAttr.type === ItemType.Command && item.linkAttr.commandId
 						? item.linkAttr.commandId
 						: item.link);
-				if (this.ntb.vars.hasVars(title)) title = title.slice(0, 24);
+				// a variable can still survive the fallbacks (e.g. a link
+				// containing one, with no fallback name): truncate it and
+				// mark the cut with an ellipsis
+				if (this.ntb.vars.hasVars(title) && title.length > 24) title = title.slice(0, 24) + '...';
 			}
 			resolvedMenuText.set(item.uuid, {
 				title,
