@@ -14,6 +14,7 @@ Read `references/api-reference.md` before writing or editing any script. Use it 
 - Use `normalizePath()` for vault paths.
 - Keep scripts minimal; avoid unnecessary variables.
 - Null-check all UI method results; every `ntb` UI call returns `null` if dismissed: `if (!result) return;`
+- `append`, `setSelection`, `renderSidebar`, and `setProperty` can fail with no active file or editor, so `await` these calls or catch them: an un-awaited call surfaces nothing (`setProperty` reports the error instead of throwing).
 - Inline scripts are plain JS; no type annotations.
 
 ## Script arguments (`input`)
