@@ -4,7 +4,7 @@
  * pulls in the Obsidian API, which the test mocks provide.
  */
 import { ItemType } from 'Settings/NoteToolbarSettings';
-import { CREATE_ROW_DEFINITIONS, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
+import { CREATE_ROW_DEFINITIONS, getFileFolder, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
 import { describe, expect, it } from 'vitest';
 
 function keywordsFor(type: ItemType): string[] {
@@ -91,6 +91,19 @@ describe('CREATE_ROW_DEFINITIONS', () => {
 		for (const def of CREATE_ROW_DEFINITIONS) {
 			expect(def.keywords.length).toBeGreaterThan(0);
 		}
+	});
+
+});
+
+describe('getFileFolder', () => {
+
+	it('returns the folder for a nested file', () => {
+		expect(getFileFolder('Notes/Meeting notes.md')).toBe('Notes');
+		expect(getFileFolder('Notes/Work/Meeting notes.md')).toBe('Notes/Work');
+	});
+
+	it('returns undefined for a vault-root file', () => {
+		expect(getFileFolder('Meeting notes.md')).toBeUndefined();
 	});
 
 });

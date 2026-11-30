@@ -58,6 +58,16 @@ export function matchesCreateRowKeywords(query: string, keywords: string[]): boo
 }
 
 /**
+ * The folder containing a file, for the suggestion sub-text; undefined for
+ * vault-root files, which need no disambiguation.
+ * @param path vault file path, e.g. "Notes/Meeting notes.md"
+ */
+export function getFileFolder(path: string): string | undefined {
+	const slash = path.lastIndexOf('/');
+	return slash > 0 ? path.slice(0, slash) : undefined;
+}
+
+/**
  * `Default` = Just uses modal to select an item, with no additional changes to UI.
  * `New` = Show the new item option; for use from the toolbar context menu.
  * `QuickTools` = Executes the item versus just selecting it.
@@ -310,39 +320,48 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         }
 
         this.hasResults = sortedSuggestions.length > 0;
-
-        // placeholder for creating a new item
-        if (this.mode === 'New') {
-            if (isInputEmpty) {
-                // put at the top if nothing's been entered
-                sortedSuggestions.unshift(this.NEW_ITEM);
-            }
-            else if (this.hasResults) {
-                // put at the bottom if there are results
-                sortedSuggestions.push(this.NEW_ITEM);
-            }
-        }
+        const existingCount = sortedSuggestions.length;
 
         // pick the thing, not the type: create rows, then matching commands,
         // files, and toolbars, each under its own divider (New/Default only)
+        let anyCreateRowShown = false;
         if (this.mode !== 'QuickTools' && !isInputEmpty) {
             const createRows = this.getMatchingCreateRows(lowerCaseInputStr);
+            const shownCreateTypes = new Set(createRows.map(row => row.linkAttr.type));
             if (createRows.length > 0) {
                 sortedSuggestions.push(...createRows);
                 this.hasResults = true;
+                anyCreateRowShown = true;
             }
 
+            // a section with no matches still offers its create row, so a
+            // creation path always exists without typing a type keyword;
+            // toolbars have none, as no create row creates a toolbar
             const commandRows = this.getMatchingCommands(lowerCaseInputStr);
-            if (commandRows.length > 0) {
+            const commandCreateRow = commandRows.length === 0
+                ? this.getFallbackCreateRow(ItemType.Command, shownCreateTypes)
+                : undefined;
+            if (commandRows.length > 0 || commandCreateRow) {
                 sortedSuggestions.push(this.COMMANDS_DIVIDER);
                 sortedSuggestions.push(...commandRows);
+                if (commandCreateRow) {
+                    sortedSuggestions.push(commandCreateRow);
+                    anyCreateRowShown = true;
+                }
                 this.hasResults = true;
             }
 
             const fileRows = this.getMatchingFiles(lowerCaseInputStr);
-            if (fileRows.length > 0) {
+            const fileCreateRow = fileRows.length === 0
+                ? this.getFallbackCreateRow(ItemType.File, shownCreateTypes)
+                : undefined;
+            if (fileRows.length > 0 || fileCreateRow) {
                 sortedSuggestions.push(this.FILES_DIVIDER);
                 sortedSuggestions.push(...fileRows);
+                if (fileCreateRow) {
+                    sortedSuggestions.push(fileCreateRow);
+                    anyCreateRowShown = true;
+                }
                 this.hasResults = true;
             }
 
@@ -351,6 +370,18 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 sortedSuggestions.push(this.TOOLBARS_DIVIDER);
                 sortedSuggestions.push(...toolbarRows);
                 this.hasResults = true;
+            }
+        }
+
+        // placeholder for creating a new item (New mode only): at the top
+        // if nothing's been entered, otherwise after the existing matches,
+        // unless a create row is showing, in which case it is dropped
+        if (this.mode === 'New') {
+            if (isInputEmpty) {
+                sortedSuggestions.unshift(this.NEW_ITEM);
+            }
+            else if (this.hasResults && !anyCreateRowShown) {
+                sortedSuggestions.splice(existingCount, 0, this.NEW_ITEM);
             }
         }
 
@@ -428,6 +459,34 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     }
 
     /**
+     * The create row for a type, for a section with no matches, unless that
+     * row is already showing at the top (keyword-gated), so it never appears twice.
+     * @param type item type to create
+     * @param shownCreateTypes types already showing as create rows
+     */
+    private getFallbackCreateRow(type: ItemType, shownCreateTypes: Set<ItemType>): ToolbarItemSettings | undefined {
+        return shownCreateTypes.has(type)
+            ? undefined
+            : this.CREATE_ROWS.find(row => row.linkAttr.type === type);
+    }
+
+    /**
+     * The plugin that provides a command, for the suggestion sub-text; undefined
+     * for built-in commands. A plugin with no translated name falls back to its
+     * id, rather than showing the untranslated key.
+     * @param item command row, with linkAttr.commandId set
+     */
+    private getCommandPluginName(item: ToolbarItemSettings): string | undefined {
+        const name = this.ntb.settingsUtils.getPluginNames(item);
+        if (!name) return undefined;
+        if (name.startsWith('plugin.')) {
+            const pluginId = item.linkAttr.commandId.split(':')[0];
+            return pluginId || undefined;
+        }
+        return name;
+    }
+
+    /**
      * Returns the "create a new X item" rows whose keywords match the query.
      * @param searchString provided search string, lowercased
      * @returns matching create rows, in definition order
@@ -470,7 +529,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             if (command.id.startsWith(COMMAND_PREFIX_ITEM)) continue;
             if (existingCommandIds.has(command.id)) continue;
             if (galleryCommandIds.has(command.id)) continue;
-            rows.push({
+            const row: ToolbarItemSettings = {
                 ...DEFAULT_ITEM_SETTINGS,
                 uuid: `NEW_COMMAND:${command.id}`,
                 label: command.name,
@@ -478,7 +537,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 icon: '',
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Command, commandId: command.id },
                 link: command.name
-            });
+            };
+            // the plugin behind the command, so same-named commands from
+            // different plugins can be told apart
+            row.description = this.getCommandPluginName(row);
+            rows.push(row);
         }
         // sortSuggestions drops the redundant item-suggester command, and sorts starts-with first
         return this.sortSuggestions(rows, searchString).slice(0, MAX_TARGET_ROWS);
@@ -511,7 +574,10 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 tooltip: '',
                 icon: '',
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.File },
-                link: file.path
+                link: file.path,
+                // the folder the file lives in, so same-named files in
+                // different folders can be told apart
+                description: getFileFolder(file.path)
             });
         }
         return this.sortSuggestions(rows, searchString).slice(0, MAX_TARGET_ROWS);

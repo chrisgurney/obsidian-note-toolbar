@@ -808,6 +808,7 @@ export default class SettingsUIUtils {
 			itemMeta.addClass("note-toolbar-item-suggester-type");
 			switch (item.linkAttr.type) {
 				case ItemType.Command:
+					setIcon(itemMeta, 'command');
 					setTooltip(itemMeta, t('setting.item.option-command'));
 					break;
 				case ItemType.File:
@@ -858,8 +859,11 @@ export default class SettingsUIUtils {
 			itemDescEl.addClass('note-toolbar-item-suggester-note');
 			itemDescEl.setText(item.description);
 
-			// show the plugin(s) supported, or the command ID used
-			if ([ItemType.Command, ItemType.Dataview, ItemType.JsEngine, ItemType.Plugin, ItemType.Templater].includes(item.linkAttr.type)) {
+			// show the plugin(s) supported, or the command ID used, for gallery
+			// items (and plugin items anywhere): anything already installed
+			// needs no warning, so a description on a plain command row
+			// must not gain a "Requires plugin" line
+			if ((item.inGallery || item.linkAttr.type === ItemType.Plugin) && [ItemType.Command, ItemType.Dataview, ItemType.JsEngine, ItemType.Plugin, ItemType.Templater].includes(item.linkAttr.type)) {
 				const itemPluginText = this.getPluginNames(item);
 				if (itemPluginText) {
 					const pluginDescEl = el.createDiv();
