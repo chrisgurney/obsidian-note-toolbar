@@ -184,7 +184,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     private getCreateRowDescription(type: ItemType): string | undefined {
         switch (type) {
             case ItemType.JavaScript:
-                return t('setting.item-suggest-modal.label-requires-scripting');
+                // only note the requirement when scripting is off; when it is
+                // on, the row needs nothing and shows no sub-text
+                return this.ntb.settings.scriptingEnabled
+                    ? undefined
+                    : t('setting.item-suggest-modal.label-requires-scripting');
             case ItemType.Dataview:
             case ItemType.JsEngine:
             case ItemType.Templater:
