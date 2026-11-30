@@ -452,11 +452,20 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             }
         }
 
+        // prefer the Gallery item when the same command is in the Gallery verbatim
+        const galleryCommandIds = new Set<string>();
+        for (const galleryItem of this.ntb.gallery.getItems()) {
+            if (galleryItem.linkAttr.type === ItemType.Command && galleryItem.linkAttr.commandId) {
+                galleryCommandIds.add(galleryItem.linkAttr.commandId);
+            }
+        }
+
         const rows: ToolbarItemSettings[] = [];
         for (const command of Object.values(this.ntb.app.commands.commands)) {
             if (!command.name.toLowerCase().includes(searchString)) continue;
             if (command.id.startsWith(COMMAND_PREFIX_ITEM)) continue;
             if (existingCommandIds.has(command.id)) continue;
+            if (galleryCommandIds.has(command.id)) continue;
             rows.push({
                 ...DEFAULT_ITEM_SETTINGS,
                 uuid: `NEW_COMMAND:${command.id}`,
