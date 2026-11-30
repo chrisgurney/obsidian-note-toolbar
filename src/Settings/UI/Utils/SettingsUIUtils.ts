@@ -605,7 +605,8 @@ export default class SettingsUIUtils {
 							const pluginModal = new MessageModal(
 								this.ntb,
 								t('setting.item-suggest-modal.title-plugin-required'),
-								t('setting.item-suggest-modal.label-plugin-required', { plugin: LINK_OPTIONS[itemType] }),
+								t('setting.item-suggest-modal.label-plugin-required', { plugin: LINK_OPTIONS[itemType] }) + ' ' +
+									t('setting.item-suggest-modal.label-plugin-required-install'),
 								`obsidian://show-plugin?id=${itemType}`,
 								t('setting.item-suggest-modal.button-open-plugin')
 							);
