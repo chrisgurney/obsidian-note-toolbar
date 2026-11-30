@@ -658,7 +658,7 @@
       "label-create-uri": "Create a URI item...",
       "label-empty-no-items": "No results found.",
       "label-files": "FILE SUGGESTIONS",
-      "label-plugin-required": "This kind of item requires a plugin: {{plugin}}",
+      "label-plugin-required": "The {{plugin}} plugin is required for this kind of item.",
       "label-plugin-required-install": "Install and enable it, then try again.",
       "label-requires-scripting": "Requires the Scripting setting to be enabled.",
       "label-toolbars": "TOOLBAR SUGGESTIONS",
