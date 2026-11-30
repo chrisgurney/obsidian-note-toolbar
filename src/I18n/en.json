@@ -633,6 +633,7 @@
       "title": "Edit toolbar item"
     },
     "item-suggest-modal": {
+      "button-open-plugin": "Open plugin page",
       "instruction-back": "to go back",
       "instruction-dismiss": "to dismiss",
       "instruction-edit": "to edit item",
@@ -645,12 +646,27 @@
       "key-dismiss": "esc",
       "key-navigate": "↑↓",
       "key-use": "↵",
+      "label-commands": "Commands",
+      "label-create-command": "Create a Command item...",
+      "label-create-dataview": "Create a Dataview item...",
+      "label-create-file": "Create a File item...",
+      "label-create-group": "Create a Group item...",
+      "label-create-javascript": "Create a JavaScript item...",
+      "label-create-js-engine": "Create a JS Engine item...",
+      "label-create-menu": "Create a Menu item...",
+      "label-create-templater": "Create a Templater item...",
+      "label-create-uri": "Create a URI item...",
       "label-empty-no-items": "No results found.",
+      "label-files": "Files",
+      "label-plugin-required": "The {{plugin}} plugin is required for this kind of item. Install and enable it, then try again.",
+      "label-requires-scripting": "Requires scripting",
+      "label-toolbars": "Toolbars",
       "link-gallery": "Explore the Gallery...",
       "option-new": "Create a new item...",
       "placeholder": "Search for an item to add...",
       "placeholder-toolbar": "{{toolbar}}: Search items...",
-      "placeholder-use": "Search for an item to use..."
+      "placeholder-use": "Search for an item to use...",
+      "title-plugin-required": "Plugin required"
     },
     "items": {
       "button-add-break-tooltip": "Add a line break to the toolbar",

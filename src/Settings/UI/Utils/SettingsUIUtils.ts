@@ -1,6 +1,6 @@
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, Component, getIcon, ItemView, MarkdownRenderer, Notice, Platform, requireApiVersion, setIcon, Setting, setTooltip, TFile, TFolder, ToggleComponent } from "obsidian";
-import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
+import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
 import SettingsManager from "Settings/SettingsManager";
 import { URLS } from "Utils/Urls";
 import { hasVisibleComponents, importArgs } from "Utils/Utils";
@@ -597,6 +597,24 @@ export default class SettingsUIUtils {
 
 					const isEmptyItem = selectedItem.uuid === 'NEW_ITEM';
 					if (isEmptyItem) selectedItem.label = selectedItem.tooltip = '';
+					if (isEmptyItem && [ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(selectedItem.linkAttr.type)) {
+						// script create rows are shown whether scripting is enabled or the
+						// plugin is installed, so gate on selection: plugin first, then scripting
+						const itemType = selectedItem.linkAttr.type;
+						if ((itemType === ItemType.Dataview || itemType === ItemType.JsEngine || itemType === ItemType.Templater) && !this.ntb.adapters.hasPlugin(itemType)) {
+							const pluginModal = new MessageModal(
+								this.ntb,
+								t('setting.item-suggest-modal.title-plugin-required'),
+								t('setting.item-suggest-modal.label-plugin-required', { plugin: LINK_OPTIONS[itemType] }),
+								`obsidian://show-plugin?id=${itemType}`,
+								t('setting.item-suggest-modal.button-open-plugin')
+							);
+							pluginModal.open();
+							return;
+						}
+						const isScriptingEnabled = await this.openScriptPrompt([this.ntb.settingsManager.getDefaultItem(itemType)]);
+						if (!isScriptingEnabled) return;
+					}
 					if (isEmptyItem && parent) {
 						const itemContainer = parent.contentEl.querySelector('.note-toolbar-sortablejs-list') as HTMLElement;
 						if (itemContainer) {
@@ -615,6 +633,26 @@ export default class SettingsUIUtils {
 							t('gallery.label-additional-cta')
 						);
 						messageModal.open();
+						return;
+					}
+
+					// toolbar rows (group/menu) build a fresh item pointing at the toolbar,
+					// instead of duplicating the row, so the created item starts clean
+					const toolbarRowMatch = selectedItem.uuid.match(/^NEW_TOOLBAR:([^:]+):(group|menu)$/);
+					if (toolbarRowMatch) {
+						const [, targetToolbarId, toolbarRowType] = toolbarRowMatch;
+						if (!targetToolbarId || !toolbarRowType) return;
+						const targetToolbar = this.ntb.settingsManager.getToolbarById(targetToolbarId);
+						if (!targetToolbar) return;
+						const itemType = toolbarRowType as ItemType;
+						const newItem = this.ntb.settingsManager.getDefaultItem(itemType);
+						newItem.link = targetToolbar.uuid;
+						if (itemType === ItemType.Menu && targetToolbar.icon) newItem.icon = targetToolbar.icon;
+						await this.ntb.settingsManager.addToolbarItem(toolbar, newItem, toolbarInsertIndex);
+						toolbar.updated = new Date().toISOString();
+						await this.ntb.settingsManager.save();
+						if (parent) parent.display(newItem.uuid);
+						else new ItemModal(this.ntb, toolbar, newItem).open();
 						return;
 					}
 
@@ -638,7 +676,8 @@ export default class SettingsUIUtils {
 				};
 				void handleSelectedItem();
 			},
-			mode
+			mode,
+			toolbar.uuid
 		);
 		modal.open();
 	}
@@ -773,6 +812,10 @@ export default class SettingsUIUtils {
 				case ItemType.File:
 					setIcon(itemMeta, 'file');
 					setTooltip(itemMeta, t('setting.item.option-file'));
+					break;
+				case ItemType.Group:
+					setIcon(itemMeta, 'group');
+					setTooltip(itemMeta, t('setting.item.option-item-group'));
 					break;
 				case ItemType.Menu:
 					setIcon(itemMeta, 'menu');

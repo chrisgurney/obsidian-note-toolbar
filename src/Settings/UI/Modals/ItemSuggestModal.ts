@@ -1,8 +1,19 @@
 import NoteToolbarPlugin from "main";
 import { Platform, SuggestModal, TFile } from "obsidian";
-import { DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, ITEM_GALLERY_DIVIDER, ItemType, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import ItemModal from "./ItemModal";
+import { CREATE_ROW_DEFINITIONS, matchesCreateRowKeywords } from "./ItemSuggestKeywords";
 import ToolbarSuggestModal from "./ToolbarSuggestModal";
+
+const COMMANDS_DIVIDER_ID = 'COMMANDS_DIVIDER';
+const FILES_DIVIDER_ID = 'FILES_DIVIDER';
+const TOOLBARS_DIVIDER_ID = 'TOOLBARS_DIVIDER';
+
+/** Divider row uuids. */
+const DIVIDER_IDS = new Set([GALLERY_DIVIDER_ID, COMMANDS_DIVIDER_ID, FILES_DIVIDER_ID, TOOLBARS_DIVIDER_ID]);
+
+/** Maximum rows shown in any one of the new target sections. */
+const MAX_TARGET_ROWS = 10;
 
 /**
  * `Default` = Just uses modal to select an item, with no additional changes to UI.
@@ -57,18 +68,104 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         icon: 'layout-grid'
     };
 
+    private readonly COMMANDS_DIVIDER: ToolbarItemSettings = {
+        ...DEFAULT_ITEM_SETTINGS,
+        uuid: COMMANDS_DIVIDER_ID
+    };
+
+    private readonly FILES_DIVIDER: ToolbarItemSettings = {
+        ...DEFAULT_ITEM_SETTINGS,
+        uuid: FILES_DIVIDER_ID
+    };
+
+    private readonly TOOLBARS_DIVIDER: ToolbarItemSettings = {
+        ...DEFAULT_ITEM_SETTINGS,
+        uuid: TOOLBARS_DIVIDER_ID
+    };
+
+    /** Resolved divider labels (literal t() calls, so the language-key check can see them). */
+    private readonly DIVIDER_LABELS: Record<string, string> = {
+        [GALLERY_DIVIDER_ID]: t('gallery.label-suggestions'),
+        [COMMANDS_DIVIDER_ID]: t('setting.item-suggest-modal.label-commands'),
+        [FILES_DIVIDER_ID]: t('setting.item-suggest-modal.label-files'),
+        [TOOLBARS_DIVIDER_ID]: t('setting.item-suggest-modal.label-toolbars'),
+    };
+
+    /**
+     * One "create a new X item" row per creatable type. Each row is a NEW_ITEM
+     * pseudo-item carrying its type, so selecting one flows through the
+     * existing empty-item path (with the script gates in openItemSuggestModal).
+     */
+    private readonly CREATE_ROWS: ToolbarItemSettings[] = CREATE_ROW_DEFINITIONS.map(definition => ({
+        ...DEFAULT_ITEM_SETTINGS,
+        uuid: 'NEW_ITEM',
+        label: this.getCreateRowLabel(definition.type),
+        icon: 'plus',
+        linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: definition.type },
+        description: this.getCreateRowDescription(definition.type)
+    }));
+
+    /**
+     * Full translated label for a create row, as a literal t() call per type
+     * so the language-key check can see every key.
+     */
+    private getCreateRowLabel(type: ItemType): string {
+        switch (type) {
+            case ItemType.Command:
+                return t('setting.item-suggest-modal.label-create-command');
+            case ItemType.File:
+                return t('setting.item-suggest-modal.label-create-file');
+            case ItemType.Group:
+                return t('setting.item-suggest-modal.label-create-group');
+            case ItemType.Menu:
+                return t('setting.item-suggest-modal.label-create-menu');
+            case ItemType.JavaScript:
+                return t('setting.item-suggest-modal.label-create-javascript');
+            case ItemType.Dataview:
+                return t('setting.item-suggest-modal.label-create-dataview');
+            case ItemType.JsEngine:
+                return t('setting.item-suggest-modal.label-create-js-engine');
+            case ItemType.Templater:
+                return t('setting.item-suggest-modal.label-create-templater');
+            case ItemType.Uri:
+                return t('setting.item-suggest-modal.label-create-uri');
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Honest labelling for script create rows: what the row needs before it
+     * can be used. Shown under the row; cleared on duplication, so it never
+     * lands on the created item.
+     */
+    private getCreateRowDescription(type: ItemType): string | undefined {
+        switch (type) {
+            case ItemType.JavaScript:
+                return t('setting.item-suggest-modal.label-requires-scripting');
+            case ItemType.Dataview:
+            case ItemType.JsEngine:
+            case ItemType.Templater:
+                return t('gallery.label-requires-plugin', { plugin: LINK_OPTIONS[type] });
+            default:
+                return undefined;
+        }
+    }
+
     /**
      * Creates a new modal.
      * @param ntb NoteToolbarPlugin
      * @param toolbarId string ID of the toolbar to optionally scope this ItemSuggestModal to
      * @oaram callback function to call when an item is selected
      * @param mode ItemSuggestMode to use
+     * @param excludeToolbarId string ID of the toolbar to leave out of the toolbar rows (the toolbar being edited)
      */
 	constructor(
         private ntb: NoteToolbarPlugin,
         private toolbarId?: string,
         private callback?: (item: ToolbarItemSettings) => void,
-        private mode: ItemSuggestMode = 'Default'
+        private mode: ItemSuggestMode = 'Default',
+        private excludeToolbarId?: string
     ) {
 
         super(ntb.app);
@@ -180,6 +277,37 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             }
         }
 
+        // pick the thing, not the type: create rows, then matching commands,
+        // files, and toolbars, each under its own divider (New/Default only)
+        if (this.mode !== 'QuickTools' && !isInputEmpty) {
+            const createRows = this.getMatchingCreateRows(lowerCaseInputStr);
+            if (createRows.length > 0) {
+                sortedSuggestions.push(...createRows);
+                this.hasResults = true;
+            }
+
+            const commandRows = this.getMatchingCommands(lowerCaseInputStr);
+            if (commandRows.length > 0) {
+                sortedSuggestions.push(this.COMMANDS_DIVIDER);
+                sortedSuggestions.push(...commandRows);
+                this.hasResults = true;
+            }
+
+            const fileRows = this.getMatchingFiles(lowerCaseInputStr);
+            if (fileRows.length > 0) {
+                sortedSuggestions.push(this.FILES_DIVIDER);
+                sortedSuggestions.push(...fileRows);
+                this.hasResults = true;
+            }
+
+            const toolbarRows = this.getMatchingToolbars(lowerCaseInputStr);
+            if (toolbarRows.length > 0) {
+                sortedSuggestions.push(this.TOOLBARS_DIVIDER);
+                sortedSuggestions.push(...toolbarRows);
+                this.hasResults = true;
+            }
+        }
+
         // add matching gallery items
         if (this.mode !== 'QuickTools' && !isInputEmpty) {
             let gallerySuggestions: ToolbarItemSettings[] = [];
@@ -254,7 +382,125 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     }
 
     /**
-     * Patch chooser to skip the Gallery divider item during keyboard navigation.
+     * Returns the "create a new X item" rows whose keywords match the query.
+     * @param searchString provided search string, lowercased
+     * @returns matching create rows, in definition order
+     */
+    getMatchingCreateRows(searchString: string): ToolbarItemSettings[] {
+        return this.CREATE_ROWS.filter(row => {
+            const definition = CREATE_ROW_DEFINITIONS.find(def => def.type === row.linkAttr.type);
+            return definition ? matchesCreateRowKeywords(searchString, definition.keywords) : false;
+        });
+    }
+
+    /**
+     * Returns matching Obsidian commands as Command item rows, skipping
+     * per-item commands, and commands that already have an item in some
+     * toolbar (the existing item shows instead).
+     * @param searchString provided search string, lowercased
+     * @returns matching command rows, starts-with first, capped
+     */
+    getMatchingCommands(searchString: string): ToolbarItemSettings[] {
+        const existingCommandIds = new Set<string>();
+        for (const toolbar of this.ntb.settings.toolbars) {
+            for (const item of toolbar.items) {
+                if (item.linkAttr.type === ItemType.Command && item.linkAttr.commandId) {
+                    existingCommandIds.add(item.linkAttr.commandId);
+                }
+            }
+        }
+
+        const rows: ToolbarItemSettings[] = [];
+        for (const command of Object.values(this.ntb.app.commands.commands)) {
+            if (!command.name.toLowerCase().includes(searchString)) continue;
+            if (command.id.startsWith(COMMAND_PREFIX_ITEM)) continue;
+            if (existingCommandIds.has(command.id)) continue;
+            rows.push({
+                ...DEFAULT_ITEM_SETTINGS,
+                uuid: `NEW_COMMAND:${command.id}`,
+                label: command.name,
+                tooltip: '',
+                icon: '',
+                linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Command, commandId: command.id },
+                link: command.name
+            });
+        }
+        // sortSuggestions drops the redundant item-suggester command, and sorts starts-with first
+        return this.sortSuggestions(rows, searchString).slice(0, MAX_TARGET_ROWS);
+    }
+
+    /**
+     * Returns matching vault files as File item rows, skipping files that
+     * already have an item in some toolbar (the existing item shows instead).
+     * @param searchString provided search string, lowercased
+     * @returns matching file rows, starts-with first, capped
+     */
+    getMatchingFiles(searchString: string): ToolbarItemSettings[] {
+        const existingPaths = new Set<string>();
+        for (const toolbar of this.ntb.settings.toolbars) {
+            for (const item of toolbar.items) {
+                if (item.linkAttr.type === ItemType.File && item.link) {
+                    existingPaths.add(item.link);
+                }
+            }
+        }
+
+        const rows: ToolbarItemSettings[] = [];
+        for (const file of this.ntb.app.vault.getFiles()) {
+            if (!file.path.toLowerCase().includes(searchString)) continue;
+            if (existingPaths.has(file.path)) continue;
+            rows.push({
+                ...DEFAULT_ITEM_SETTINGS,
+                uuid: `NEW_FILE:${file.path}`,
+                label: file.name,
+                tooltip: '',
+                icon: '',
+                linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.File },
+                link: file.path
+            });
+        }
+        return this.sortSuggestions(rows, searchString).slice(0, MAX_TARGET_ROWS);
+    }
+
+    /**
+     * Returns matching toolbars as two rows each, one to add as a group and
+     * one to add as a menu, skipping the toolbar being edited and any
+     * toolbar/type pair that already has an item in some toolbar.
+     * @param searchString provided search string, lowercased
+     * @returns matching toolbar rows, starts-with first, capped
+     */
+    getMatchingToolbars(searchString: string): ToolbarItemSettings[] {
+        const existingPairs = new Set<string>();
+        for (const toolbar of this.ntb.settings.toolbars) {
+            for (const item of toolbar.items) {
+                if ((item.linkAttr.type === ItemType.Group || item.linkAttr.type === ItemType.Menu) && item.link) {
+                    existingPairs.add(`${item.link}|${item.linkAttr.type}`);
+                }
+            }
+        }
+
+        const rows: ToolbarItemSettings[] = [];
+        for (const toolbar of this.ntb.settings.toolbars) {
+            if (toolbar.uuid === this.excludeToolbarId) continue;
+            if (!toolbar.name.toLowerCase().includes(searchString)) continue;
+            for (const type of [ItemType.Group, ItemType.Menu] as const) {
+                if (existingPairs.has(`${toolbar.uuid}|${type}`)) continue;
+                rows.push({
+                    ...DEFAULT_ITEM_SETTINGS,
+                    uuid: `NEW_TOOLBAR:${toolbar.uuid}:${type}`,
+                    label: `${toolbar.name} (${LINK_OPTIONS[type]})`,
+                    tooltip: '',
+                    icon: toolbar.icon ?? '',
+                    linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type },
+                    link: toolbar.uuid
+                });
+            }
+        }
+        return this.sortSuggestions(rows, searchString).slice(0, MAX_TARGET_ROWS);
+    }
+
+    /**
+     * Patch chooser to skip the section divider items during keyboard navigation.
      */
     private patchChooserToSkipDivider() {
         const originalSetSelectedItem = this.chooser.setSelectedItem.bind(this.chooser);
@@ -265,11 +511,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 let direction = index >= this.chooser.selectedItem ? 1 : -1;
                 // wrap the index first, before divider checks
                 index = (index + items.length) % items.length;
-                if (items[index]?.uuid === GALLERY_DIVIDER_ID) {
+                if (items[index]?.uuid && DIVIDER_IDS.has(items[index].uuid)) {
                     // if we've wrapped to a divider at the boundary, flip direction
                     if (index === 0) direction = 1;
                     else if (index === items.length - 1) direction = -1;
-                    while (items[index]?.uuid === GALLERY_DIVIDER_ID) {
+                    while (items[index]?.uuid && DIVIDER_IDS.has(items[index].uuid)) {
                         index = (index + direction + items.length) % items.length;
                     }
                 }
@@ -344,8 +590,9 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      * @param el HTMLElement to render it in
      */
     renderSuggestion(item: ToolbarItemSettings, el: HTMLElement): void {
-        if (item?.uuid === GALLERY_DIVIDER_ID) {
-            el.setText(t('gallery.label-suggestions'));
+        const dividerLabel = item?.uuid ? this.DIVIDER_LABELS[item.uuid] : undefined;
+        if (dividerLabel) {
+            el.setText(dividerLabel);
             el.addClass('note-toolbar-gallery-item-divider');
             el.removeClass('suggestion-item');
             el.removeClass('is-selected');
@@ -354,7 +601,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             if (item?.inGallery) {
                 el.addClass('note-toolbar-gallery-item-suggestion');
             }
-            if ([this.NEW_ITEM, this.BROWSE_GALLERY_ITEM, this.BREAK_ITEM, this.SEPARATOR_ITEM, this.SPREADER_ITEM].includes(item)) {
+            if ([this.NEW_ITEM, this.BROWSE_GALLERY_ITEM, this.BREAK_ITEM, this.SEPARATOR_ITEM, this.SPREADER_ITEM, ...this.CREATE_ROWS].includes(item)) {
                 el.addClass('cm-em');
             }
             if (!this.hasResults && item === this.NEW_ITEM) {
@@ -402,7 +649,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             const itemName = this.cleanString(selectedItem.label || selectedItem.tooltip || selectedItem.link || '');
             void this.ntb.settingsManager.updateRecentList(LocalVar.RecentItems, itemName);
         }
-        if (selectedItem.uuid !== GALLERY_DIVIDER_ID) {
+        if (!DIVIDER_IDS.has(selectedItem.uuid)) {
             this.close();
             if (this.mode === 'QuickTools') {
                 // open the item editor if the proper key modifiers are pressed
