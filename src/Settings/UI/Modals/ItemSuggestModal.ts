@@ -323,45 +323,28 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         const existingCount = sortedSuggestions.length;
 
         // pick the thing, not the type: create rows, then matching commands,
-        // files, and toolbars, each under its own divider (New/Default only)
+        // files, and toolbars, each under its own divider (New/Default only);
+        // a section with no matches shows no header at all
         let anyCreateRowShown = false;
         if (this.mode !== 'QuickTools' && !isInputEmpty) {
             const createRows = this.getMatchingCreateRows(lowerCaseInputStr);
-            const shownCreateTypes = new Set(createRows.map(row => row.linkAttr.type));
             if (createRows.length > 0) {
                 sortedSuggestions.push(...createRows);
                 this.hasResults = true;
                 anyCreateRowShown = true;
             }
 
-            // a section with no matches still offers its create row, so a
-            // creation path always exists without typing a type keyword;
-            // toolbars have none, as no create row creates a toolbar
             const commandRows = this.getMatchingCommands(lowerCaseInputStr);
-            const commandCreateRow = commandRows.length === 0
-                ? this.getFallbackCreateRow(ItemType.Command, shownCreateTypes)
-                : undefined;
-            if (commandRows.length > 0 || commandCreateRow) {
+            if (commandRows.length > 0) {
                 sortedSuggestions.push(this.COMMANDS_DIVIDER);
                 sortedSuggestions.push(...commandRows);
-                if (commandCreateRow) {
-                    sortedSuggestions.push(commandCreateRow);
-                    anyCreateRowShown = true;
-                }
                 this.hasResults = true;
             }
 
             const fileRows = this.getMatchingFiles(lowerCaseInputStr);
-            const fileCreateRow = fileRows.length === 0
-                ? this.getFallbackCreateRow(ItemType.File, shownCreateTypes)
-                : undefined;
-            if (fileRows.length > 0 || fileCreateRow) {
+            if (fileRows.length > 0) {
                 sortedSuggestions.push(this.FILES_DIVIDER);
                 sortedSuggestions.push(...fileRows);
-                if (fileCreateRow) {
-                    sortedSuggestions.push(fileCreateRow);
-                    anyCreateRowShown = true;
-                }
                 this.hasResults = true;
             }
 
@@ -456,18 +439,6 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
 
         return false;
 
-    }
-
-    /**
-     * The create row for a type, for a section with no matches, unless that
-     * row is already showing at the top (keyword-gated), so it never appears twice.
-     * @param type item type to create
-     * @param shownCreateTypes types already showing as create rows
-     */
-    private getFallbackCreateRow(type: ItemType, shownCreateTypes: Set<ItemType>): ToolbarItemSettings | undefined {
-        return shownCreateTypes.has(type)
-            ? undefined
-            : this.CREATE_ROWS.find(row => row.linkAttr.type === type);
     }
 
     /**
@@ -731,7 +702,9 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 emptyEl.setText(t('setting.item-suggest-modal.label-empty-no-items'));
                 emptyEl.insertAdjacentElement('afterend', el);
             }
-            this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, true, (this.mode === 'QuickTools'));
+            // the action rows are not items of a type, so they get no type icon
+            const isActionRow = item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM;
+            this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, !isActionRow, (this.mode === 'QuickTools'));
         }
     }
 
