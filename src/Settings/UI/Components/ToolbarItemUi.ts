@@ -156,13 +156,9 @@ export default class ToolbarItemUi {
                 .addDropdown((dropdown) =>
                     dropdown
                         .addOptions(
-                            // show enabled plugins and all other options
-                            Object.fromEntries(
-                                Object.entries(LINK_OPTIONS).filter(
-                                    ([key]) => this.ntb.adapters.hasPlugin(key) || 
-                                    ![ItemType.Dataview as string, ItemType.JsEngine as string, ItemType.Templater as string].includes(key)
-                                )
-                            )
+                            // all types are shown; script types without their plugin
+                            // show the plugin-not-installed error in the link field
+                            { ...LINK_OPTIONS }
                         )
                         .setValue(toolbarItem.linkAttr.type)
                         .onChange(async (value) => {
