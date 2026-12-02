@@ -661,6 +661,13 @@ export default class SettingsUIUtils {
 					}
 
 					const newItem = await this.ntb.settingsManager.duplicateToolbarItem(toolbar, selectedItem, toolbarInsertIndex);
+					// command/file rows carry a display label for the suggestion
+					// list; clear it so the created item shows its fallback name
+					// (file name without ".md", the command's current name), as
+					// form-created items do
+					if (selectedItem.uuid.startsWith('NEW_COMMAND:') || selectedItem.uuid.startsWith('NEW_FILE:')) {
+						newItem.label = newItem.tooltip = '';
+					}
 					// reset the visibility setting, as there's no prior indication to the user as to its visibility
 					newItem.visibility = JSON.parse(JSON.stringify(DEFAULT_ITEM_VISIBILITY_SETTINGS)) as Visibility;
 
