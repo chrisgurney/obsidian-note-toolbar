@@ -68,6 +68,18 @@ export function getFileFolder(path: string): string | undefined {
 }
 
 /**
+ * Returns true for the plugin's per-item commands ("Use item: ..."), which
+ * the modal skips: the item itself already shows as an existing item.
+ * Command ids in the registry are namespaced by plugin id
+ * ("note-toolbar:use-toolbar-item-<uuid>"), so the prefix is matched after
+ * the namespace.
+ * @param commandId namespaced command id
+ */
+export function isPerItemCommandId(commandId: string): boolean {
+	return commandId.slice(commandId.indexOf(':') + 1).startsWith(COMMAND_PREFIX_ITEM);
+}
+
+/**
  * `Default` = Just uses modal to select an item, with no additional changes to UI.
  * `New` = Show the new item option; for use from the toolbar context menu.
  * `QuickTools` = Executes the item versus just selecting it.
@@ -202,7 +214,13 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             case ItemType.Dataview:
             case ItemType.JsEngine:
             case ItemType.Templater:
-                return t('gallery.label-requires-plugin', { plugin: LINK_OPTIONS[type] });
+                // only note what's actually missing: the plugin first, then scripting
+                if (!this.ntb.adapters.hasPlugin(type)) {
+                    return t('gallery.label-requires-plugin', { plugin: LINK_OPTIONS[type] });
+                }
+                return this.ntb.settings.scriptingEnabled
+                    ? undefined
+                    : t('setting.item-suggest-modal.label-requires-scripting');
             default:
                 return undefined;
         }
@@ -497,7 +515,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         const rows: ToolbarItemSettings[] = [];
         for (const command of Object.values(this.ntb.app.commands.commands)) {
             if (!command.name.toLowerCase().includes(searchString)) continue;
-            if (command.id.startsWith(COMMAND_PREFIX_ITEM)) continue;
+            if (isPerItemCommandId(command.id)) continue;
             if (existingCommandIds.has(command.id)) continue;
             if (galleryCommandIds.has(command.id)) continue;
             const row: ToolbarItemSettings = {

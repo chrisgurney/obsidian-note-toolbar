@@ -597,11 +597,14 @@ export default class SettingsUIUtils {
 
 					const isEmptyItem = selectedItem.uuid === 'NEW_ITEM';
 					if (isEmptyItem) selectedItem.label = selectedItem.tooltip = '';
-					if (isEmptyItem && [ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(selectedItem.linkAttr.type)) {
-						// script create rows are shown whether scripting is enabled or the
-						// plugin is installed, so gate on selection: plugin first, then scripting
+					const isScriptType = [ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(selectedItem.linkAttr.type);
+					if (isScriptType) {
+						// script items are gated before anything is created, so
+						// declining a prompt adds nothing: plugin first (create
+						// rows, which are shown whether the plugin is installed
+						// or not), then scripting
 						const itemType = selectedItem.linkAttr.type;
-						if ((itemType === ItemType.Dataview || itemType === ItemType.JsEngine || itemType === ItemType.Templater) && !this.ntb.adapters.hasPlugin(itemType)) {
+						if (isEmptyItem && (itemType === ItemType.Dataview || itemType === ItemType.JsEngine || itemType === ItemType.Templater) && !this.ntb.adapters.hasPlugin(itemType)) {
 							const pluginModal = new MessageModal(
 								this.ntb,
 								t('setting.item-suggest-modal.title-plugin-required'),
@@ -660,10 +663,6 @@ export default class SettingsUIUtils {
 					const newItem = await this.ntb.settingsManager.duplicateToolbarItem(toolbar, selectedItem, toolbarInsertIndex);
 					// reset the visibility setting, as there's no prior indication to the user as to its visibility
 					newItem.visibility = JSON.parse(JSON.stringify(DEFAULT_ITEM_VISIBILITY_SETTINGS)) as Visibility;
-
-					// confirm with user if they would like to enable scripting
-					const isScriptingEnabled = await this.openScriptPrompt([newItem]);
-					if (!isScriptingEnabled) return;
 
 					if (selectedItem.inGallery && !(await this.ntb.settingsManager.resolveGalleryItem(newItem))) return;
 					

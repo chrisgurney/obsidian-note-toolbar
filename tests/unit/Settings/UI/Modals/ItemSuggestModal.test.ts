@@ -4,7 +4,7 @@
  * pulls in the Obsidian API, which the test mocks provide.
  */
 import { ItemType } from 'Settings/NoteToolbarSettings';
-import { CREATE_ROW_DEFINITIONS, getFileFolder, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
+import { CREATE_ROW_DEFINITIONS, getFileFolder, isPerItemCommandId, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
 import { describe, expect, it } from 'vitest';
 
 function keywordsFor(type: ItemType): string[] {
@@ -91,6 +91,24 @@ describe('CREATE_ROW_DEFINITIONS', () => {
 		for (const def of CREATE_ROW_DEFINITIONS) {
 			expect(def.keywords.length).toBeGreaterThan(0);
 		}
+	});
+
+});
+
+describe('isPerItemCommandId', () => {
+
+	it('matches namespaced per-item command ids', () => {
+		expect(isPerItemCommandId('note-toolbar:use-toolbar-item-abc')).toBe(true);
+	});
+
+	it('does not match toolbar or other commands', () => {
+		expect(isPerItemCommandId('note-toolbar:open-toolbar-abc')).toBe(false);
+		expect(isPerItemCommandId('note-toolbar:open-item-suggester')).toBe(false);
+		expect(isPerItemCommandId('editor:toggle-bold')).toBe(false);
+	});
+
+	it('matches an unnamespaced id', () => {
+		expect(isPerItemCommandId('use-toolbar-item-abc')).toBe(true);
 	});
 
 });
