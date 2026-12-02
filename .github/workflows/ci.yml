@@ -32,10 +32,11 @@ jobs:
         run: npm run typecheck
 
       - name: Test
+        id: test
         run: npm run test:coverage
 
       - name: Upload coverage report
-        if: always()
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
