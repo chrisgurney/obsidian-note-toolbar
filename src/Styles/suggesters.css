@@ -43,6 +43,10 @@
     width: 100%;
 }
 
+.note-toolbar-item-suggestion-container {
+    align-items: center;
+}
+
 .note-toolbar-tbar-suggestion-container {
     flex-direction: column;
 }
