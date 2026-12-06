@@ -16,7 +16,8 @@ const MAX_TARGET_ROWS = 10;
 
 /**
  * Create-row definitions for the Add item modal: one row per creatable item
- * type, shown when the query matches any of its keywords.
+ * type, shown when the query matches any of its keywords. Keywords are
+ * matched case-insensitively by matchesCreateRowKeywords().
  */
 export interface CreateRowDefinition {
 	type: ItemType;
@@ -144,7 +145,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         uuid: TOOLBARS_DIVIDER_ID
     };
 
-    /** Resolved divider labels (literal t() calls, so the language-key check can see them). */
+    /** Resolved divider labels. */
     private readonly DIVIDER_LABELS: Record<string, string> = {
         [GALLERY_DIVIDER_ID]: t('gallery.label-suggestions'),
         [COMMANDS_DIVIDER_ID]: t('setting.item-suggest-modal.label-commands'),
@@ -167,8 +168,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     }));
 
     /**
-     * Full translated label for a create row, as a literal t() call per type
-     * so the language-key check can see every key.
+     * Full translated label for a create row, one per type.
      */
     private getCreateRowLabel(type: ItemType): string {
         switch (type) {
