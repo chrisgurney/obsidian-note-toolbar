@@ -734,8 +734,8 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             // they sit outdented below the sections, as modal chrome
             const isActionRow = item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM;
             if (isActionRow) {
-                el.addClass('note-toolbar-action-row');
-                if (item.uuid === this.actionRowsStartUuid) el.addClass('note-toolbar-action-rows-start');
+                el.addClass('note-toolbar-item-suggestion-action');
+                if (item.uuid === this.actionRowsStartUuid) el.addClass('note-toolbar-item-suggestion-action-start');
             }
             this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, !isActionRow, (this.mode === 'QuickTools'));
         }
