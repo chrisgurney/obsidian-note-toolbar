@@ -58,8 +58,6 @@
     }
 }
 
-/* Add item modal: the create/gallery action rows sit outdented below the
-   suggestion sections, with space above the pair */
 .note-toolbar-item-suggestion-action {
     padding-left: var(--size-4-1);
 }
