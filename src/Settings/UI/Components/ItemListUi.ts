@@ -588,16 +588,12 @@ export default class ItemListUi {
             
             itemContainer.appendChild(newItemContainer);
     
-            // set focus in the form: the link field for URI items (the thing
-            // to fill in), the icon picker for everything else
-            const focusSelector = itemType === ItemType.Uri
-                ? '.note-toolbar-setting-item-link-field input'
-                : '.note-toolbar-setting-item-icon .setting-item-control .clickable-icon';
-            const focusField = newItemForm?.querySelector(focusSelector) as HTMLElement;
+            // set focus in the form
+            const focusField = newItemForm?.querySelector('.note-toolbar-setting-item-icon .setting-item-control .clickable-icon') as HTMLElement;
             if (focusField) {
                 focusField.focus();
                 // scroll to the form
-                this.parent.scrollToPosition(focusSelector, 'note-toolbar-setting-item');
+                this.parent.scrollToPosition('.note-toolbar-setting-item-icon .setting-item-control .clickable-icon', 'note-toolbar-setting-item');
             }
 
         }
