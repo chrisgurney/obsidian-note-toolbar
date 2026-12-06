@@ -16,10 +16,7 @@ const MAX_TARGET_ROWS = 10;
 
 /**
  * Create-row definitions for the Add item modal: one row per creatable item
- * type, shown when the query matches any of its keywords. The row labels
- * are resolved below with literal t() calls, so the language-key check can
- * see them; keywords are matched case-insensitively by
- * matchesCreateRowKeywords().
+ * type, shown when the query matches any of its keywords.
  */
 export interface CreateRowDefinition {
 	type: ItemType;

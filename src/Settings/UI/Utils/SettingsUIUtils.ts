@@ -599,10 +599,7 @@ export default class SettingsUIUtils {
 					if (isEmptyItem) selectedItem.label = selectedItem.tooltip = '';
 					const isScriptType = [ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(selectedItem.linkAttr.type);
 					if (isScriptType) {
-						// script items are gated before anything is created, so
-						// declining a prompt adds nothing: plugin first (create
-						// rows, which are shown whether the plugin is installed
-						// or not), then scripting
+						// prompt if missing plugin
 						const itemType = selectedItem.linkAttr.type;
 						if (isEmptyItem && (itemType === ItemType.Dataview || itemType === ItemType.JsEngine || itemType === ItemType.Templater) && !this.ntb.adapters.hasPlugin(itemType)) {
 							const pluginModal = new MessageModal(
@@ -640,8 +637,7 @@ export default class SettingsUIUtils {
 						return;
 					}
 
-					// toolbar rows (group/menu) build a fresh item pointing at the toolbar,
-					// instead of duplicating the row, so the created item starts clean
+					// toolbar rows (group/menu) build a fresh item pointing at the toolbar
 					const toolbarRowMatch = selectedItem.uuid.match(/^NEW_TOOLBAR:([^:]+):(group|menu)$/);
 					if (toolbarRowMatch) {
 						const [, targetToolbarId, toolbarRowType] = toolbarRowMatch;
@@ -865,10 +861,7 @@ export default class SettingsUIUtils {
 			itemDescEl.addClass('note-toolbar-item-suggester-note');
 			itemDescEl.setText(item.description);
 
-			// show the plugin(s) supported, or the command ID used, for gallery
-			// items (and plugin items anywhere): anything already installed
-			// needs no warning, so a description on a plain command row
-			// must not gain a "Requires plugin" line
+			// show the plugin(s) supported, or the command ID used, for Gallery and plugin items
 			if ((item.inGallery || item.linkAttr.type === ItemType.Plugin) && [ItemType.Command, ItemType.Dataview, ItemType.JsEngine, ItemType.Plugin, ItemType.Templater].includes(item.linkAttr.type)) {
 				const itemPluginText = this.getPluginNames(item);
 				if (itemPluginText) {
