@@ -92,6 +92,9 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     /** Uuid of the first action row below the sections, for its top spacing. */
     private actionRowsStartUuid: string | undefined;
 
+    /** Uuid of the last leading action row, for the pair's bottom spacing. */
+    private actionRowsEndUuid: string | undefined;
+
     private readonly NEW_ITEM: ToolbarItemSettings = {
         ...DEFAULT_ITEM_SETTINGS,
         uuid: 'NEW_ITEM',
@@ -422,9 +425,17 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             }
         }
 
-        // the first action row below other rows gets the pair's top spacing
+        // the action pair is separated from the results on whichever side
+        // they sit: space above when the pair is at the bottom, space below
+        // when it leads (empty query)
         const firstActionIndex = sortedSuggestions.findIndex(item => item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM);
         this.actionRowsStartUuid = firstActionIndex > 0 ? sortedSuggestions[firstActionIndex]?.uuid : undefined;
+        this.actionRowsEndUuid = undefined;
+        if (firstActionIndex === 0) {
+            let lastActionIndex = 0;
+            while (sortedSuggestions[lastActionIndex + 1] === this.NEW_ITEM || sortedSuggestions[lastActionIndex + 1] === this.BROWSE_GALLERY_ITEM) lastActionIndex++;
+            this.actionRowsEndUuid = sortedSuggestions[lastActionIndex]?.uuid;
+        }
 
         return this.toolbarId ? itemSuggestions : sortedSuggestions;
 
@@ -731,11 +742,13 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 emptyEl.insertAdjacentElement('afterend', el);
             }
             // the action rows are not items of a type, so they get no type icon;
-            // they sit outdented below the sections, as modal chrome
+            // action rows (the persistent pair and the type-specific create
+            // rows) sit outdented from the suggestion rows, as modal chrome
             const isActionRow = item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM;
-            if (isActionRow) {
+            if (isActionRow || this.CREATE_ROWS.includes(item)) {
                 el.addClass('note-toolbar-item-suggestion-action');
                 if (item.uuid === this.actionRowsStartUuid) el.addClass('note-toolbar-item-suggestion-action-start');
+                if (item.uuid === this.actionRowsEndUuid) el.addClass('note-toolbar-item-suggestion-action-end');
             }
             this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, !isActionRow, (this.mode === 'QuickTools'));
         }

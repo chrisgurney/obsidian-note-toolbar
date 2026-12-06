@@ -58,12 +58,18 @@
     }
 }
 
+/* Add item modal: action rows (create/gallery) sit outdented from the
+   suggestion rows, with space between the persistent pair and the results */
 .note-toolbar-item-suggestion-action {
     padding-left: var(--size-4-1);
 }
 
 .note-toolbar-item-suggestion-action-start {
     margin-top: var(--size-4-3);
+}
+
+.note-toolbar-item-suggestion-action-end {
+    margin-bottom: var(--size-4-3);
 }
 
 .note-toolbar-icon-suggestion {
