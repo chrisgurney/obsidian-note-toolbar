@@ -182,6 +182,19 @@ Notes:
     - `Note Toolbar: Copy URI for command`
     - `Note Toolbar: Copy callout item for command`
 
+## Tooltips
+
+Add a tooltip to any item by ending its line with an HTML comment:
+
+```markdown
+> [!note-toolbar]
+> - [[Projects/Index.md|Index]] <!-- Project index -->
+> - [Bold]()<data data-ntb-command="editor:toggle-bold"/> <!-- Toggle bold -->
+> - [Dashboard](<https://dash.example.com/projects/{{encode:prop_project}}>) <!-- Open project dashboard -->
+```
+
+The comment text becomes the item's tooltip. This works for file, command, URI, menu, and folder items alike. When a toolbar is copied or exported as a callout, the comment is included only when the item's tooltip differs from its label.
+
 ## Examples
 
 Use Note Toolbar Callouts anywhere in your notes, including within other callouts. Below is an example with the styles that are applied:
