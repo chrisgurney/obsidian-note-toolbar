@@ -89,6 +89,9 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     private activeFile: TFile | null;
     private hasResults: boolean = false;
 
+    /** Uuid of the first action row below the sections, for its top spacing. */
+    private actionRowsStartUuid: string | undefined;
+
     private readonly NEW_ITEM: ToolbarItemSettings = {
         ...DEFAULT_ITEM_SETTINGS,
         uuid: 'NEW_ITEM',
@@ -335,7 +338,6 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         }
 
         this.hasResults = sortedSuggestions.length > 0;
-        const existingCount = sortedSuggestions.length;
 
         // pick the thing, not the type: create rows, then matching commands,
         // files, and toolbars, each under its own divider (New/Default only);
@@ -372,14 +374,16 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         }
 
         // placeholder for creating a new item (New mode only): at the top
-        // if nothing's been entered, otherwise after the existing matches,
-        // unless a create row is showing, in which case it is dropped
+        // if nothing's been entered; otherwise it joins the Gallery row at
+        // the bottom, below the suggestion sections, unless a create row
+        // is showing, in which case it is dropped
+        let appendNewItem = false;
         if (this.mode === 'New') {
             if (isInputEmpty) {
                 sortedSuggestions.unshift(this.NEW_ITEM);
             }
             else if (this.hasResults && !anyCreateRowShown) {
-                sortedSuggestions.splice(existingCount, 0, this.NEW_ITEM);
+                appendNewItem = true;
             }
         }
 
@@ -401,6 +405,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             sortedSuggestions = [this.NEW_ITEM];
         }
 
+        // the action rows sit together at the bottom, below the sections
+        if (appendNewItem) {
+            sortedSuggestions.push(this.NEW_ITEM);
+        }
+
         // always have the Gallery item at the end of any results (including empty)
         if (this.mode !== 'QuickTools') {
             sortedSuggestions.push(this.BROWSE_GALLERY_ITEM);
@@ -412,6 +421,10 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 sortedSuggestions.push(...gallerySuggestions);
             }
         }
+
+        // the first action row below other rows gets the pair's top spacing
+        const firstActionIndex = sortedSuggestions.findIndex(item => item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM);
+        this.actionRowsStartUuid = firstActionIndex > 0 ? sortedSuggestions[firstActionIndex]?.uuid : undefined;
 
         return this.toolbarId ? itemSuggestions : sortedSuggestions;
 
@@ -717,8 +730,13 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 emptyEl.setText(t('setting.item-suggest-modal.label-empty-no-items'));
                 emptyEl.insertAdjacentElement('afterend', el);
             }
-            // the action rows are not items of a type, so they get no type icon
+            // the action rows are not items of a type, so they get no type icon;
+            // they sit outdented below the sections, as modal chrome
             const isActionRow = item === this.NEW_ITEM || item === this.BROWSE_GALLERY_ITEM;
+            if (isActionRow) {
+                el.addClass('note-toolbar-action-row');
+                if (item.uuid === this.actionRowsStartUuid) el.addClass('note-toolbar-action-rows-start');
+            }
             this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, !isActionRow, (this.mode === 'QuickTools'));
         }
     }

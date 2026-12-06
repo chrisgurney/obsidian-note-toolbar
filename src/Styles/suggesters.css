@@ -58,6 +58,16 @@
     }
 }
 
+/* Add item modal: the create/gallery action rows sit outdented below the
+   suggestion sections, with space above the pair */
+.note-toolbar-action-row {
+    padding-left: var(--size-4-1);
+}
+
+.note-toolbar-action-rows-start {
+    margin-top: var(--size-4-3);
+}
+
 .note-toolbar-icon-suggestion {
     align-items: center;
     display: flex;
