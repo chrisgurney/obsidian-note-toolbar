@@ -751,6 +751,19 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 if (item.uuid === this.actionRowsEndUuid) el.addClass('note-toolbar-item-suggestion-action-end');
             }
             this.ntb.settingsUtils.renderItemSuggestion(item, el, this.inputEl.value, !isActionRow, (this.mode === 'QuickTools'));
+
+            // toolbar rows preview the referenced toolbar's items, as the
+            // toolbar suggester does
+            if (item.uuid.startsWith('NEW_TOOLBAR:')) {
+                const toolbar = this.ntb.settingsManager.getToolbar(item.link);
+                if (toolbar) {
+                    const previewContainerEl = el.createDiv();
+                    previewContainerEl.addClass('setting-item-description');
+                    const previewEl = previewContainerEl.createDiv();
+                    previewEl.addClass('note-toolbar-setting-toolbar-list-preview-item');
+                    previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, undefined));
+                }
+            }
         }
     }
 
