@@ -771,7 +771,9 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     previewContainerEl.addClass('setting-item-description');
                     const previewEl = previewContainerEl.createDiv();
                     previewEl.addClass('note-toolbar-setting-toolbar-list-preview-item');
-                    previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, undefined));
+                    // pass the settings manager so group items show as named
+                    // chips, as they do in the settings toolbar list
+                    previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, this.ntb.settingsManager));
                     const tbarEl = previewEl.querySelector('.note-toolbar-setting-tbar-preview');
                     // only apply fade if the preview is overflowing
                     if (tbarEl) window.setTimeout(() => {
