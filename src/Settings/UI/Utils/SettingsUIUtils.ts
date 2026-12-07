@@ -760,6 +760,15 @@ export default class SettingsUIUtils {
 	}
 
 	/**
+	 * Icon representing command items: the command key on Apple platforms,
+	 * a terminal elsewhere.
+	 * @returns icon id
+	 */
+	getCommandIcon(): string {
+		return (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
+	}
+
+	/**
 	 * Renders the item suggestion into the given element, for use in item suggesters and Quick Tools.
 	 * @param item ToolbarItemSettings to render
 	 * @param el HEMLElement to render suggestion into
@@ -815,7 +824,7 @@ export default class SettingsUIUtils {
 			itemMeta.addClass("note-toolbar-item-suggester-type");
 			switch (item.linkAttr.type) {
 				case ItemType.Command:
-					setIcon(itemMeta, 'command');
+					setIcon(itemMeta, this.getCommandIcon());
 					setTooltip(itemMeta, t('setting.item.option-command'));
 					break;
 				case ItemType.File:
