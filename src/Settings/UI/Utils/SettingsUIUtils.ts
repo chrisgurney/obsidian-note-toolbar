@@ -3,7 +3,7 @@ import { ButtonComponent, Component, getIcon, ItemView, MarkdownRenderer, Notice
 import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, getCommandIcon, getDefaultItemIcon, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
 import SettingsManager from "Settings/SettingsManager";
 import { URLS } from "Utils/Urls";
-import { hasVisibleComponents, importArgs } from "Utils/Utils";
+import { getItemFallbackName, hasVisibleComponents, importArgs } from "Utils/Utils";
 import { PLUGIN_VERSION, RELEASE_VERSION } from "version";
 import { confirmWithModal } from "../Modals/ConfirmModal";
 import ItemModal from "../Modals/ItemModal";
@@ -795,8 +795,15 @@ export default class SettingsUIUtils {
 		const itemNameEl = itemMainEl.createSpan();
 		let itemName = item.label || item.tooltip;
 
-		// fallback if no label or tooltip
-		if (!itemName) itemName = item.icon ? item.link : '';
+		// fallback if no label or tooltip: the name of what the item opens
+		// (a menu item shows its toolbar's name, not the toolbar's UUID);
+		// other types keep showing their link, as before
+		if (!itemName) {
+			const fallbackName = [ItemType.Command, ItemType.File, ItemType.Folder, ItemType.Group, ItemType.Menu, ItemType.Uri].includes(item.linkAttr.type)
+				? getItemFallbackName(this.ntb, item)
+				: '';
+			itemName = fallbackName || (item.icon ? item.link : '');
+		}
 
 		itemNameEl.addClass("note-toolbar-item-suggester-name");
 		const itemLabelEl = itemNameEl.createSpan();

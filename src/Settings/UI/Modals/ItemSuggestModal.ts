@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { Platform, SuggestModal, TFile } from "obsidian";
 import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, getCommandIcon, getDefaultItemIcon, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { getItemFallbackName, itemMatchesSearch } from "Utils/Utils";
 import ItemModal from "./ItemModal";
 import ToolbarSuggestModal from "./ToolbarSuggestModal";
 
@@ -449,14 +450,14 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      */
     async isSearchMatch(item: ToolbarItemSettings, searchString: string): Promise<boolean> {
 
-        let itemName = item.label || item.tooltip;
-        if (!itemName) itemName = item.icon ? item.link : '';
-        const itemStrings = `${item.label} ${item.tooltip} ${item.link} ${item.description ?? ''}`.toLowerCase();
-        // add items with labels/tooltips, matching search string
-        if (itemName && itemStrings.includes(searchString)) {
+        // match on the fallback name too, so items with no label or tooltip
+        // (menu and group items, say) are findable by what they open
+        const fallbackName = getItemFallbackName(this.ntb, item);
+        const itemName = item.label || item.tooltip || fallbackName;
+        if (itemMatchesSearch(item, fallbackName, searchString)) {
             if (this.mode === 'QuickTools') {
-                // menu items can't be "used"
-                if (item.linkAttr.type === ItemType.Menu) return false;
+                // menu and group items are containers; they can't be "used"
+                if (item.linkAttr.type === ItemType.Menu || item.linkAttr.type === ItemType.Group) return false;
                 const [showOnDesktop, showOnMobile, , showInMode] = this.ntb.utils.calcItemVisToggles(item.visibility);
                 // ...and is visible on this platform
                 if (showInMode && ((Platform.isMobile && showOnMobile) || (Platform.isDesktop && showOnDesktop))) {
@@ -669,11 +670,14 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
 
         const sortedSuggestions = [];
         
-        // remove duplicates (+ redundant item-suggester items)
+        // remove duplicates (+ redundant item-suggester items); group and
+        // menu items for the same toolbar share a link, so their type is
+        // part of the key or one of the pair would be dropped
         const seen = new Set<string>();
         for (const item of itemsToSort) {
             if (item.linkAttr.commandId === 'note-toolbar:open-item-suggester') continue;
-            const key = `${(item.label || item.tooltip).toLowerCase()}|${item.linkAttr.type === ItemType.Command ? item.linkAttr.commandId : item.link}`;
+            const isGroupOrMenu = item.linkAttr.type === ItemType.Group || item.linkAttr.type === ItemType.Menu;
+            const key = `${(item.label || item.tooltip).toLowerCase()}|${item.linkAttr.type === ItemType.Command ? item.linkAttr.commandId : item.link}${isGroupOrMenu ? `|${item.linkAttr.type}` : ''}`;
             if (seen.has(key)) continue;
             seen.add(key);
             sortedSuggestions.push(item);
@@ -684,10 +688,12 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         sortedSuggestions.sort((a, b) => {
             const aItemNameRaw = this.cleanString(a.label || a.tooltip || '');
             const bItemNameRaw = this.cleanString(b.label || b.tooltip || '');
+            // rank items with no label or tooltip by their fallback name,
+            // so a menu item found by its toolbar's name sorts by it
             const aItemName = this.cleanString((!this.ntb.vars.hasVars(a.label) ? a.label : '') || 
-                (!this.ntb.vars.hasVars(a.tooltip) ? a.tooltip : '') || '');
+                (!this.ntb.vars.hasVars(a.tooltip) ? a.tooltip : '') || getItemFallbackName(this.ntb, a));
             const bItemName = this.cleanString((!this.ntb.vars.hasVars(b.label) ? b.label : '') || 
-                (!this.ntb.vars.hasVars(b.tooltip) ? b.tooltip : '') || '');
+                (!this.ntb.vars.hasVars(b.tooltip) ? b.tooltip : '') || getItemFallbackName(this.ntb, b));
 
             const aStartsWith = aItemName.startsWith(searchString);
             const bStartsWith = bItemName.startsWith(searchString);

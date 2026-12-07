@@ -7,8 +7,8 @@
  * That is what makes them testable today with zero refactoring.
  */
 import { App, Platform, WorkspaceLeaf } from 'obsidian';
-import type { ComponentType, DefaultStyleType, MobileStyleType, ToolbarSettings, Visibility } from 'Settings/NoteToolbarSettings';
-import { ItemType } from 'Settings/NoteToolbarSettings';
+import type { ComponentType, DefaultStyleType, MobileStyleType, ToolbarItemSettings, ToolbarSettings, Visibility } from 'Settings/NoteToolbarSettings';
+import { DEFAULT_ITEM_SETTINGS, ItemType } from 'Settings/NoteToolbarSettings';
 import {
 	addComponentVisibility,
 	arraymove,
@@ -21,6 +21,7 @@ import {
 	importArgs,
 	isUuid,
 	isValidUri,
+	itemMatchesSearch,
 	moveElement,
 	removeComponentVisibility,
 	toolbarHasMenu,
@@ -237,5 +238,41 @@ describe('importArgs', () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+});
+
+describe('itemMatchesSearch', () => {
+	function makeItem(partial: Partial<ToolbarItemSettings>): ToolbarItemSettings {
+		return { ...DEFAULT_ITEM_SETTINGS, ...partial, linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, ...partial.linkAttr } };
+	}
+
+	it('matches a menu item with no label or tooltip by its toolbar name', () => {
+		const item = makeItem({ link: 'a-toolbar-uuid', linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Menu } });
+		expect(itemMatchesSearch(item, 'Writing tools', 'writing')).toBe(true);
+		expect(itemMatchesSearch(item, 'Writing tools', 'reading')).toBe(false);
+	});
+
+	it('matches a group item, which has no label, tooltip, or icon', () => {
+		const item = makeItem({ link: 'a-toolbar-uuid', linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Group } });
+		expect(itemMatchesSearch(item, 'Writing tools', 'tools')).toBe(true);
+	});
+
+	it('matches an icon-less file item by its file name', () => {
+		const item = makeItem({ link: 'Notes/Meeting notes.md', linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.File } });
+		expect(itemMatchesSearch(item, 'Meeting notes', 'meeting')).toBe(true);
+	});
+
+	it('still matches on label, tooltip, link, and description', () => {
+		const item = makeItem({ label: 'Bold', tooltip: 'Make bold', link: 'editor:toggle-bold', description: 'Formatting' });
+		expect(itemMatchesSearch(item, '', 'bold')).toBe(true);
+		expect(itemMatchesSearch(item, '', 'toggle')).toBe(true);
+		expect(itemMatchesSearch(item, '', 'formatting')).toBe(true);
+		expect(itemMatchesSearch(item, '', 'italic')).toBe(false);
+	});
+
+	it('never matches an item with no usable name', () => {
+		const item = makeItem({ link: 'a-toolbar-uuid', linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Menu } });
+		expect(itemMatchesSearch(item, '', 'a-toolbar')).toBe(false);
+		expect(itemMatchesSearch(item, '', '')).toBe(false);
 	});
 });
