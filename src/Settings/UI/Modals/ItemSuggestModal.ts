@@ -762,6 +762,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     const previewEl = previewContainerEl.createDiv();
                     previewEl.addClass('note-toolbar-setting-toolbar-list-preview-item');
                     previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, undefined));
+                    const tbarEl = previewEl.querySelector('.note-toolbar-setting-tbar-preview');
+                    // only apply fade if the preview is overflowing
+                    if (tbarEl) window.setTimeout(() => {
+                        tbarEl.classList.toggle('note-toolbar-item-suggestion-preview-fade', tbarEl.scrollWidth > tbarEl.clientWidth);
+                    }, 0);
                 }
             }
         }
