@@ -1,6 +1,6 @@
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, Component, getIcon, ItemView, MarkdownRenderer, Notice, Platform, requireApiVersion, setIcon, Setting, setTooltip, TFile, TFolder, ToggleComponent } from "obsidian";
-import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
+import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, getCommandIcon, getDefaultItemIcon, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
 import SettingsManager from "Settings/SettingsManager";
 import { URLS } from "Utils/Urls";
 import { hasVisibleComponents, importArgs } from "Utils/Utils";
@@ -657,6 +657,10 @@ export default class SettingsUIUtils {
 					}
 
 					const newItem = await this.ntb.settingsManager.duplicateToolbarItem(toolbar, selectedItem, toolbarInsertIndex);
+					// items created from the create rows start with their
+					// type's default icon, as items created in the settings
+					// list do (the rows themselves show a plus)
+					if (isEmptyItem) newItem.icon = getDefaultItemIcon(newItem.linkAttr.type);
 					// command/file rows carry a display label for the suggestion
 					// list; clear it so the created item shows its fallback name
 					// (file name without ".md", the command's current name), as
@@ -760,15 +764,6 @@ export default class SettingsUIUtils {
 	}
 
 	/**
-	 * Icon representing command items: the command key on Apple platforms,
-	 * a terminal elsewhere.
-	 * @returns icon id
-	 */
-	getCommandIcon(): string {
-		return (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
-	}
-
-	/**
 	 * Renders the item suggestion into the given element, for use in item suggesters and Quick Tools.
 	 * @param item ToolbarItemSettings to render
 	 * @param el HEMLElement to render suggestion into
@@ -824,7 +819,7 @@ export default class SettingsUIUtils {
 			itemMeta.addClass("note-toolbar-item-suggester-type");
 			switch (item.linkAttr.type) {
 				case ItemType.Command:
-					setIcon(itemMeta, this.getCommandIcon());
+					setIcon(itemMeta, getCommandIcon());
 					setTooltip(itemMeta, t('setting.item.option-command'));
 					break;
 				case ItemType.File:

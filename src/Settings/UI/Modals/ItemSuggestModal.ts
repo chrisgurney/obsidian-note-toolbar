@@ -1,6 +1,6 @@
 import NoteToolbarPlugin from "main";
 import { Platform, SuggestModal, TFile } from "obsidian";
-import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, getCommandIcon, getDefaultItemIcon, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import ItemModal from "./ItemModal";
 import ToolbarSuggestModal from "./ToolbarSuggestModal";
 
@@ -545,7 +545,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 label: command.name,
                 tooltip: '',
                 // default item icon, so the added item shows on the toolbar
-                icon: this.ntb.settingsUtils.getCommandIcon(),
+                icon: getCommandIcon(),
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Command, commandId: command.id },
                 link: command.name
             };
@@ -584,7 +584,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 label: file.name,
                 tooltip: '',
                 // default item icon, so the added item shows on the toolbar
-                icon: 'file',
+                icon: getDefaultItemIcon(ItemType.File),
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.File },
                 link: file.path,
                 // the folder the file lives in, so same-named files in
@@ -625,7 +625,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     tooltip: '',
                     // the referenced toolbar's icon; a menu without one
                     // defaults to the menu icon for its button
-                    icon: toolbar.icon ? toolbar.icon : (type === ItemType.Menu ? 'menu' : ''),
+                    icon: toolbar.icon ? toolbar.icon : (type === ItemType.Menu ? getDefaultItemIcon(ItemType.Menu) : ''),
                     linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type },
                     link: toolbar.uuid
                 });
