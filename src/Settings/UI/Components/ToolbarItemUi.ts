@@ -1,7 +1,7 @@
 import { Adapter } from "Adapters/Adapter";
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, debounce, DropdownComponent, ExtraButtonComponent, FileExplorerPlugin, MarkdownViewModeType, Menu, MenuItem, normalizePath, Notice, PaneType, Platform, setIcon, Setting, SettingGroup, ToggleComponent } from "obsidian";
-import { ComponentType, ErrorBehavior, ItemType, LINK_OPTIONS, RibbonItem, SETTINGS_DISCLAIMERS, SettingType, t, TARGET_OPTIONS, ToolbarItemSettings, ToolbarSettings, ViewModeType } from "Settings/NoteToolbarSettings";
+import { ComponentType, ErrorBehavior, getDefaultItemIcon, ItemType, LINK_OPTIONS, RibbonItem, SETTINGS_DISCLAIMERS, SettingType, t, TARGET_OPTIONS, ToolbarItemSettings, ToolbarSettings, ViewModeType } from "Settings/NoteToolbarSettings";
 import { addComponentVisibility, getElementPosition, isValidUri, removeComponentVisibility } from "Utils/Utils";
 import CopyTextModal from "../Modals/CopyTextModal";
 import IconSuggestModal from "../Modals/IconSuggestModal";
@@ -959,8 +959,9 @@ export default class ToolbarItemUi {
                                 toolbarItem.linkAttr.type = type;
                                 await this.ntb.settingsManager.save();
                                 this.renderPreview(toolbarItem);
-                                // update this item's icon if it's non-empty and the selected toolbar has one
-                                if (toolbarItem.icon === '' && menuToolbar?.icon) {
+                                // update this item's icon if it has none of its own
+                                // (empty, or still the menu default) and the selected toolbar has one
+                                if ((toolbarItem.icon === '' || toolbarItem.icon === getDefaultItemIcon(ItemType.Menu)) && menuToolbar?.icon) {
                                     void this.handleIconSelected(toolbarItem, menuToolbar.icon);
                                 }
                                 // update help text with toolbar preview or default if none selected
