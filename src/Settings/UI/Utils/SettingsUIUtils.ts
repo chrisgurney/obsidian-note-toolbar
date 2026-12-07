@@ -661,7 +661,8 @@ export default class SettingsUIUtils {
 					// list; clear it so the created item shows its fallback name
 					// (file name without ".md", the command's current name), as
 					// form-created items do
-					if (selectedItem.uuid.startsWith('NEW_COMMAND:') || selectedItem.uuid.startsWith('NEW_FILE:')) {
+					const isCommandOrFileRow = selectedItem.uuid.startsWith('NEW_COMMAND:') || selectedItem.uuid.startsWith('NEW_FILE:');
+					if (isCommandOrFileRow) {
 						newItem.label = newItem.tooltip = '';
 					}
 					// reset the visibility setting, as there's no prior indication to the user as to its visibility
@@ -672,7 +673,11 @@ export default class SettingsUIUtils {
 					toolbar.updated = new Date().toISOString();
 					await this.ntb.settingsManager.save(!isEmptyItem);
 
-					if (isEmptyItem) new ItemModal(this.ntb, toolbar, newItem).open()
+					// command/file items open in the item form so an icon or
+					// label can be assigned right away; without one they barely
+					// register as added. Gallery items arrive configured, so a
+					// notice is enough for them.
+					if (isEmptyItem || isCommandOrFileRow) new ItemModal(this.ntb, toolbar, newItem).open()
 					else new Notice(t('setting.add-item.notice-item-added', { toolbarName: toolbar.name, interpolation: { escapeValue: false } })).containerEl.addClass('mod-success');
 
 					parent?.display(newItem.uuid);
