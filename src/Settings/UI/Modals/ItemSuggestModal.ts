@@ -621,7 +621,10 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     uuid: `NEW_TOOLBAR:${toolbar.uuid}:${type}`,
                     label: `${toolbar.name} (${LINK_OPTIONS[type]})`,
                     tooltip: '',
-                    icon: toolbar.icon ?? '',
+                    // a group renders its items inline, so it carries the
+                    // expand-inline icon as its type marker; a menu shows the
+                    // referenced toolbar's icon on its button
+                    icon: type === ItemType.Group ? 'chevrons-left-right-ellipsis' : (toolbar.icon ?? ''),
                     linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type },
                     link: toolbar.uuid
                 });

@@ -823,7 +823,7 @@ export default class SettingsUIUtils {
 					setTooltip(itemMeta, t('setting.item.option-file'));
 					break;
 				case ItemType.Group:
-					setIcon(itemMeta, 'group');
+					setIcon(itemMeta, 'chevrons-left-right-ellipsis');
 					setTooltip(itemMeta, t('setting.item.option-item-group'));
 					break;
 				case ItemType.Menu:
