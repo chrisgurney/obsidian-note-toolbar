@@ -91,6 +91,9 @@
     min-width: 0;
     overflow: hidden;
     position: relative;
+    & svg {
+        color: var(--text-muted);
+    }
 }
 
 .note-toolbar-item-suggestion-preview-fade {
