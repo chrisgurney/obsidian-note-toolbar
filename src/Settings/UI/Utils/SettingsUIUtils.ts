@@ -657,9 +657,7 @@ export default class SettingsUIUtils {
 					}
 
 					const newItem = await this.ntb.settingsManager.duplicateToolbarItem(toolbar, selectedItem, toolbarInsertIndex);
-					// items created from the create rows start with their
-					// type's default icon, as items created in the settings
-					// list do (the rows themselves show a plus)
+					// items created from the create rows start with their type's default icon
 					if (isEmptyItem) newItem.icon = getDefaultItemIcon(newItem.linkAttr.type);
 					// command/file rows carry a display label for the suggestion
 					// list; clear it so the created item shows its fallback name
@@ -795,9 +793,7 @@ export default class SettingsUIUtils {
 		const itemNameEl = itemMainEl.createSpan();
 		let itemName = item.label || item.tooltip;
 
-		// fallback if no label or tooltip: the name of what the item opens
-		// (a menu item shows its toolbar's name, not the toolbar's UUID);
-		// other types keep showing their link, as before
+		// fallback if no label or tooltip
 		if (!itemName) {
 			const fallbackName = [ItemType.Command, ItemType.File, ItemType.Folder, ItemType.Group, ItemType.Menu, ItemType.Uri].includes(item.linkAttr.type)
 				? getItemFallbackName(this.ntb, item)
