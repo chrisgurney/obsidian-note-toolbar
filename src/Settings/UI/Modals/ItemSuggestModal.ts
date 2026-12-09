@@ -1,7 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { Platform, SuggestModal, TFile } from "obsidian";
-import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, getCommandIcon, getDefaultItemIcon, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
-import { getItemFallbackName, itemMatchesSearch } from "Utils/Utils";
+import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { getCommandIcon, getDefaultItemIcon, getItemFallbackName, itemMatchesSearch } from "Utils/Utils";
 import ItemModal from "./ItemModal";
 import ToolbarSuggestModal from "./ToolbarSuggestModal";
 
