@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { Platform, SuggestModal, TFile } from "obsidian";
 import { COMMAND_PREFIX_ITEM, DEFAULT_ITEM_SETTINGS, ErrorBehavior, GALLERY_DIVIDER_ID, ITEM_GALLERY_DIVIDER, ItemType, LINK_OPTIONS, LocalVar, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { getCommandIcon, getDefaultItemIcon, getItemFallbackName, itemMatchesSearch } from "Utils/Utils";
 import ItemModal from "./ItemModal";
 import ToolbarSuggestModal from "./ToolbarSuggestModal";
 
@@ -449,14 +450,13 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      */
     async isSearchMatch(item: ToolbarItemSettings, searchString: string): Promise<boolean> {
 
-        let itemName = item.label || item.tooltip;
-        if (!itemName) itemName = item.icon ? item.link : '';
-        const itemStrings = `${item.label} ${item.tooltip} ${item.link} ${item.description ?? ''}`.toLowerCase();
-        // add items with labels/tooltips, matching search string
-        if (itemName && itemStrings.includes(searchString)) {
+        // match on the fallback name too
+        const fallbackName = getItemFallbackName(this.ntb, item);
+        const itemName = item.label || item.tooltip || fallbackName;
+        if (itemMatchesSearch(item, fallbackName, searchString)) {
             if (this.mode === 'QuickTools') {
-                // menu items can't be "used"
-                if (item.linkAttr.type === ItemType.Menu) return false;
+                // menu and group items are containers; they can't be "used"
+                if (item.linkAttr.type === ItemType.Menu || item.linkAttr.type === ItemType.Group) return false;
                 const [showOnDesktop, showOnMobile, , showInMode] = this.ntb.utils.calcItemVisToggles(item.visibility);
                 // ...and is visible on this platform
                 if (showInMode && ((Platform.isMobile && showOnMobile) || (Platform.isDesktop && showOnDesktop))) {
@@ -545,7 +545,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 label: command.name,
                 tooltip: '',
                 // default item icon, so the added item shows on the toolbar
-                icon: this.ntb.settingsUtils.getCommandIcon(),
+                icon: getCommandIcon(),
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Command, commandId: command.id },
                 link: command.name
             };
@@ -584,7 +584,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                 label: file.name,
                 tooltip: '',
                 // default item icon, so the added item shows on the toolbar
-                icon: 'file',
+                icon: getDefaultItemIcon(ItemType.File),
                 linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.File },
                 link: file.path,
                 // the folder the file lives in, so same-named files in
@@ -625,7 +625,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     tooltip: '',
                     // the referenced toolbar's icon; a menu without one
                     // defaults to the menu icon for its button
-                    icon: toolbar.icon ? toolbar.icon : (type === ItemType.Menu ? 'menu' : ''),
+                    icon: toolbar.icon ? toolbar.icon : (type === ItemType.Menu ? getDefaultItemIcon(ItemType.Menu) : ''),
                     linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type },
                     link: toolbar.uuid
                 });
@@ -669,11 +669,12 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
 
         const sortedSuggestions = [];
         
-        // remove duplicates (+ redundant item-suggester items)
+        // remove duplicates (+ redundant item-suggester items); group and menu items share a link, so type is part of the key
         const seen = new Set<string>();
         for (const item of itemsToSort) {
             if (item.linkAttr.commandId === 'note-toolbar:open-item-suggester') continue;
-            const key = `${(item.label || item.tooltip).toLowerCase()}|${item.linkAttr.type === ItemType.Command ? item.linkAttr.commandId : item.link}`;
+            const isGroupOrMenu = item.linkAttr.type === ItemType.Group || item.linkAttr.type === ItemType.Menu;
+            const key = `${(item.label || item.tooltip).toLowerCase()}|${item.linkAttr.type === ItemType.Command ? item.linkAttr.commandId : item.link}${isGroupOrMenu ? `|${item.linkAttr.type}` : ''}`;
             if (seen.has(key)) continue;
             seen.add(key);
             sortedSuggestions.push(item);
@@ -684,10 +685,11 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         sortedSuggestions.sort((a, b) => {
             const aItemNameRaw = this.cleanString(a.label || a.tooltip || '');
             const bItemNameRaw = this.cleanString(b.label || b.tooltip || '');
+            // rank items with no label or tooltip by their fallback name
             const aItemName = this.cleanString((!this.ntb.vars.hasVars(a.label) ? a.label : '') || 
-                (!this.ntb.vars.hasVars(a.tooltip) ? a.tooltip : '') || '');
+                (!this.ntb.vars.hasVars(a.tooltip) ? a.tooltip : '') || getItemFallbackName(this.ntb, a));
             const bItemName = this.cleanString((!this.ntb.vars.hasVars(b.label) ? b.label : '') || 
-                (!this.ntb.vars.hasVars(b.tooltip) ? b.tooltip : '') || '');
+                (!this.ntb.vars.hasVars(b.tooltip) ? b.tooltip : '') || getItemFallbackName(this.ntb, b));
 
             const aStartsWith = aItemName.startsWith(searchString);
             const bStartsWith = bItemName.startsWith(searchString);
@@ -765,7 +767,8 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     previewContainerEl.addClass('setting-item-description');
                     const previewEl = previewContainerEl.createDiv();
                     previewEl.addClass('note-toolbar-setting-toolbar-list-preview-item');
-                    previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, undefined));
+                    // pass the settings manager so group items show as named chips
+                    previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, this.ntb.settingsManager));
                     const tbarEl = previewEl.querySelector('.note-toolbar-setting-tbar-preview');
                     // only apply fade if the preview is overflowing
                     if (tbarEl) window.setTimeout(() => {
