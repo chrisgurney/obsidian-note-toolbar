@@ -4,7 +4,7 @@ import { FILE_TYPE_OPTIONS, OBSIDIAN_UI_ELEMENTS, OBSIDIAN_UI_MOBILE_NAVBAR_OPTI
 import IconSuggestModal from 'Settings/UI/Modals/IconSuggestModal';
 import ToolbarSuggester from 'Settings/UI/Suggesters/ToolbarSuggester';
 import TextToolbar from 'Toolbar/TextToolbar';
-import { getElementPosition } from 'Utils/Utils';
+import { getElementPosition, isInstanceOf } from 'Utils/Utils';
 import { SETTINGS_VERSION } from 'version';
 import CopyTextModal from './Modals/CopyTextModal';
 import { importFromModal } from './Modals/ImportModal';
@@ -633,7 +633,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 	): void {
 		this.ntb.registerDomEvent(setting.infoEl, 'click', (event) => {
 			// ignore the "Learn more" link
-			if (!(event.targetNode?.instanceOf(HTMLElement) && 
+			if (!(isInstanceOf(event.targetNode, HTMLElement) && 
 				event.targetNode.matches('a.note-toolbar-setting-focussable-link'))) {
 				this.handleSettingToggle(containerSelector, section, callback);
 			}

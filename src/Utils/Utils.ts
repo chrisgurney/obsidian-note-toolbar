@@ -716,6 +716,15 @@ export function insertTextAtCursor(app: App, textToInsert: string) {
 	}
 }
 
+/**
+ * instanceof that also matches objects from other windows.
+ */
+export function isInstanceOf<T>(obj: unknown, ctor: abstract new (...args: never[]) => T): obj is T {
+	const win = (obj as Node | null)?.ownerDocument?.defaultView ?? (obj as UIEvent | null)?.view ?? activeWindow;
+	const realmCtor = (win as unknown as Record<string, unknown>)[ctor.name] as (abstract new (...args: never[]) => T) | undefined;
+	return obj instanceof (realmCtor ?? ctor);
+}
+
 export function isUuid(value: string): boolean {
 	const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 	return uuidRegex.test(value);

@@ -21,6 +21,7 @@ import {
 	hasStyle,
 	hasVisibleComponents,
 	importArgs,
+	isInstanceOf,
 	isUuid,
 	isValidUri,
 	itemMatchesSearch,
@@ -73,6 +74,34 @@ describe('isValidUri', () => {
 		expect(isValidUri('example.com')).toBe(false);
 		expect(isValidUri('/notes/today.md')).toBe(false);
 		expect(isValidUri('#heading')).toBe(false);
+	});
+});
+
+describe('isInstanceOf', () => {
+	it('matches same-window objects like instanceof', () => {
+		expect(isInstanceOf(document.createElement('span'), HTMLSpanElement)).toBe(true);
+		expect(isInstanceOf(document.createElement('div'), HTMLSpanElement)).toBe(false);
+		expect(isInstanceOf(new MouseEvent('click'), MouseEvent)).toBe(true);
+		expect(isInstanceOf(new MouseEvent('click'), KeyboardEvent)).toBe(false);
+	});
+
+	it('matches objects from another window, where instanceof fails', () => {
+		const iframe = document.createElement('iframe');
+		document.body.appendChild(iframe);
+		const otherWin = iframe.contentWindow!;
+		const el = otherWin.document.createElement('span');
+		expect(el instanceof HTMLSpanElement).toBe(false);
+		expect(isInstanceOf(el, HTMLSpanElement)).toBe(true);
+		const OtherMouseEvent = (otherWin as unknown as { MouseEvent: typeof MouseEvent }).MouseEvent;
+		const ev = new OtherMouseEvent('click', { view: otherWin });
+		expect(ev instanceof MouseEvent).toBe(false);
+		expect(isInstanceOf(ev, MouseEvent)).toBe(true);
+		iframe.remove();
+	});
+
+	it('returns false for null and undefined', () => {
+		expect(isInstanceOf(null, HTMLElement)).toBe(false);
+		expect(isInstanceOf(undefined, HTMLElement)).toBe(false);
 	});
 });
 
