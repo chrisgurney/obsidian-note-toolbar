@@ -497,17 +497,6 @@ export function getItemFallbackName(ntb: NoteToolbarPlugin, item: ToolbarItemSet
 }
 
 /**
- * Returns true if an item matches a search string, matching on its label,
- * tooltip, link, description, and fallback name (see
- * getItemFallbackName), so items with no label or tooltip — a menu or
- * group item, say — are findable by the name of what they open. An item
- * with no usable name at all never matches.
- * @param item ToolbarItemSettings to check.
- * @param fallbackName the item's fallback name, from getItemFallbackName.
- * @param searchString provided search string, lowercased.
- * @returns true if match; false otherwise.
- */
-/**
  * Icon representing command items: the command key on Apple platforms,
  * a terminal elsewhere.
  * @returns icon id
@@ -544,6 +533,17 @@ export function getDefaultItemIcon(itemType: ItemType): string {
 	}
 }
 
+/**
+ * Returns true if an item matches a search string, matching on its label,
+ * tooltip, link, description, and fallback name (see
+ * getItemFallbackName), so items with no label or tooltip — a menu or
+ * group item, say — are findable by the name of what they open. An item
+ * with no usable name at all never matches.
+ * @param item ToolbarItemSettings to check.
+ * @param fallbackName the item's fallback name, from getItemFallbackName.
+ * @param searchString provided search string, lowercased.
+ * @returns true if match; false otherwise.
+ */
 export function itemMatchesSearch(item: ToolbarItemSettings, fallbackName: string, searchString: string): boolean {
 	const itemName = item.label || item.tooltip || fallbackName || (item.icon ? item.link : '');
 	if (!itemName) return false;
