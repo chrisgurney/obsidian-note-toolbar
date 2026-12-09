@@ -8,6 +8,7 @@ import ToolbarItemUi from '../Components/ToolbarItemUi';
 import ToolbarStyleUi from '../Components/ToolbarStyleUi';
 import ItemSuggester from '../Suggesters/ItemSuggester';
 import { fixToggleTab, getDisclaimersFr, iconTextFr, learnMoreFr, removeFieldError } from "../Utils/SettingsUIUtils";
+import { isInstanceOf } from 'Utils/Utils';
 import IconSuggestModal from './IconSuggestModal';
 
 export const enum SettingsAttr {
@@ -119,7 +120,7 @@ export default class ToolbarSettingsModal extends Modal {
 	 */
 	onEscapeKey() {
 		const focussedElement = activeDocument.activeElement;
-		if (focussedElement?.instanceOf(HTMLElement)) {
+		if (isInstanceOf(focussedElement, HTMLElement)) {
 			const settingForm = focussedElement.closest('.note-toolbar-setting-item');
 			if (settingForm) {
 				const rowEscaped = focussedElement.closest('.note-toolbar-setting-items-container-row');

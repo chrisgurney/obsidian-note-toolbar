@@ -2,7 +2,7 @@ import NoteToolbarPlugin from "main";
 import { getIcon, Platform, setIcon, Setting, setTooltip } from "obsidian";
 import { ItemType, SettingFieldItemMap, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import Sortable from "sortablejs";
-import { arraymove, moveElement } from "Utils/Utils";
+import { arraymove, isInstanceOf, moveElement } from "Utils/Utils";
 import { importFromModal } from "../Modals/ImportModal";
 import ItemModal from "../Modals/ItemModal";
 import ToolbarSettingsModal, { SettingsAttr } from "../Modals/ToolbarSettingsModal";
@@ -70,7 +70,7 @@ export default class ItemListUi {
         if (this.toolbar.items.length > 8) {
             this.ntb.registerDomEvent(itemsSetting.infoEl, 'click', (event) => {
                 // ignore the "Learn more" link
-                if (!(event.targetNode?.instanceOf(HTMLElement) && 
+                if (!(isInstanceOf(event.targetNode, HTMLElement) && 
                     event.targetNode.matches('a.note-toolbar-setting-focussable-link'))) {
                     this.handleItemListToggle(settingsDiv);
                 }
@@ -390,10 +390,10 @@ export default class ItemListUi {
                     if (currentTarget.querySelector('.note-toolbar-setting-tbar-preview')) {
                         focusOn = ItemFormComponent.Link;
                     }
-                    else if (target.instanceOf(SVGElement) || target?.closest('svg') || !!target.querySelector(':scope > svg')) {
+                    else if (isInstanceOf(target, SVGElement) || target?.closest('svg') || !!target.querySelector(':scope > svg')) {
                         focusOn = ItemFormComponent.Icon;
                     }
-                    else if (target.instanceOf(HTMLSpanElement)) {
+                    else if (isInstanceOf(target, HTMLSpanElement)) {
                         if (target.classList.contains("note-toolbar-setting-item-preview-tooltip")) {
                             focusOn = ItemFormComponent.Tooltip;
                         }
