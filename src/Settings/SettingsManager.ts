@@ -163,8 +163,7 @@ export default class SettingsManager {
 	getDefaultItem(itemType: ItemType = ItemType.Command): ToolbarItemSettings {
 		const item: ToolbarItemSettings = JSON.parse(JSON.stringify(DEFAULT_ITEM_SETTINGS)) as ToolbarItemSettings;
 		item.linkAttr.type = itemType;
-		// new items start with their type's default icon, so they show on
-		// the toolbar right away; changing the type later leaves it alone
+		// new items start with their type's default icon
 		item.icon = getDefaultItemIcon(itemType);
 		item.uuid = getUUID();
 		return item;
