@@ -1,9 +1,9 @@
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, Component, getIcon, ItemView, MarkdownRenderer, Notice, Platform, requireApiVersion, setIcon, Setting, setTooltip, TFile, TFolder, ToggleComponent } from "obsidian";
-import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, getCommandIcon, getDefaultItemIcon, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
+import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
 import SettingsManager from "Settings/SettingsManager";
 import { URLS } from "Utils/Urls";
-import { getItemFallbackName, hasVisibleComponents, importArgs } from "Utils/Utils";
+import { getCommandIcon, getDefaultItemIcon, getItemFallbackName, hasVisibleComponents, importArgs } from "Utils/Utils";
 import { PLUGIN_VERSION, RELEASE_VERSION } from "version";
 import { confirmWithModal } from "../Modals/ConfirmModal";
 import ItemModal from "../Modals/ItemModal";

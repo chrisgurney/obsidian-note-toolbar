@@ -1,4 +1,4 @@
-import { getLanguage, PaneType, Platform, TFile } from "obsidian";
+import { getLanguage, PaneType, TFile } from "obsidian";
 import { SETTINGS_VERSION } from "version";
 
 // *****************************************************************************
@@ -692,43 +692,6 @@ export interface ToolbarItemSettings {
 	plugin?: string | string[];
 	scriptConfig?: ScriptConfig;
 	visibility: Visibility;
-}
-
-/**
- * Icon representing command items: the command key on Apple platforms,
- * a terminal elsewhere.
- * @returns icon id
- */
-export function getCommandIcon(): string {
-	return (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
-}
-
-/**
- * Default icon for a newly created item of the given type, matching the
- * type's meta icon in suggesters. Types without an icon field (Group,
- * Break, Separator, Spreader) and internal types get none.
- * @param itemType ItemType to get the default icon for
- * @returns icon id, or empty string for no default
- */
-export function getDefaultItemIcon(itemType: ItemType): string {
-	switch (itemType) {
-		case ItemType.Command:
-			return getCommandIcon();
-		case ItemType.File:
-			return 'file';
-		case ItemType.Uri:
-			return 'globe';
-		case ItemType.Dataview:
-		case ItemType.JavaScript:
-		case ItemType.JsEngine:
-			return 'scroll';
-		case ItemType.Templater:
-			return 'templater-icon';
-		case ItemType.Menu:
-			return 'menu';
-		default:
-			return '';
-	}
 }
 
 export const DEFAULT_ITEM_SETTINGS: ToolbarItemSettings = {

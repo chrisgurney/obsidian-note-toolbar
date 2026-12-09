@@ -13,6 +13,8 @@ import {
 	addComponentVisibility,
 	arraymove,
 	calcComponentVisToggles,
+	getCommandIcon,
+	getDefaultItemIcon,
 	getLinkUiTarget,
 	getUUID,
 	getViewId,
@@ -239,6 +241,39 @@ describe('importArgs', () => {
 			errorSpy.mockRestore();
 		}
 	});
+});
+
+describe('getDefaultItemIcon', () => {
+
+	it('matches the suggester meta icons for icon-bearing types', () => {
+		expect(getDefaultItemIcon(ItemType.File)).toBe('file');
+		expect(getDefaultItemIcon(ItemType.Uri)).toBe('globe');
+		expect(getDefaultItemIcon(ItemType.Menu)).toBe('menu');
+		expect(getDefaultItemIcon(ItemType.JavaScript)).toBe('scroll');
+		expect(getDefaultItemIcon(ItemType.Dataview)).toBe('scroll');
+		expect(getDefaultItemIcon(ItemType.JsEngine)).toBe('scroll');
+		expect(getDefaultItemIcon(ItemType.Templater)).toBe('templater-icon');
+	});
+
+	it('uses the platform command icon for commands', () => {
+		const expected = (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
+		expect(getCommandIcon()).toBe(expected);
+		expect(getDefaultItemIcon(ItemType.Command)).toBe(expected);
+	});
+
+	it('gives no default to types without an icon field', () => {
+		expect(getDefaultItemIcon(ItemType.Group)).toBe('');
+		expect(getDefaultItemIcon(ItemType.Break)).toBe('');
+		expect(getDefaultItemIcon(ItemType.Separator)).toBe('');
+		expect(getDefaultItemIcon(ItemType.Spreader)).toBe('');
+	});
+
+	it('gives no default to internal types', () => {
+		expect(getDefaultItemIcon(ItemType.Additional)).toBe('');
+		expect(getDefaultItemIcon(ItemType.Folder)).toBe('');
+		expect(getDefaultItemIcon(ItemType.Plugin)).toBe('');
+	});
+
 });
 
 describe('itemMatchesSearch', () => {
