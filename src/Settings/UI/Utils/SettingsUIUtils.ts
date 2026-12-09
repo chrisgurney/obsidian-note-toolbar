@@ -1,9 +1,9 @@
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, Component, getIcon, ItemView, MarkdownRenderer, Notice, Platform, requireApiVersion, setIcon, Setting, setTooltip, TFile, TFolder, ToggleComponent } from "obsidian";
-import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
+import { COMMAND_DOES_NOT_EXIST, ComponentType, DEFAULT_ITEM_VISIBILITY_SETTINGS, ErrorBehavior, IGNORE_PLUGIN_IDS, ItemComponentVisibility, ItemType, LINK_OPTIONS, NONE_TOOLBAR_ID, ScriptContext, SettingType, t, ToolbarItemSettings, ToolbarSettings, TranslationKey, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW, ViewModeType, Visibility } from "Settings/NoteToolbarSettings";
 import SettingsManager from "Settings/SettingsManager";
 import { URLS } from "Utils/Urls";
-import { hasVisibleComponents, importArgs } from "Utils/Utils";
+import { getCommandIcon, getDefaultItemIcon, getItemFallbackName, hasVisibleComponents, importArgs } from "Utils/Utils";
 import { PLUGIN_VERSION, RELEASE_VERSION } from "version";
 import { confirmWithModal } from "../Modals/ConfirmModal";
 import ItemModal from "../Modals/ItemModal";
@@ -597,6 +597,25 @@ export default class SettingsUIUtils {
 
 					const isEmptyItem = selectedItem.uuid === 'NEW_ITEM';
 					if (isEmptyItem) selectedItem.label = selectedItem.tooltip = '';
+					const isScriptType = [ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(selectedItem.linkAttr.type);
+					if (isScriptType) {
+						// prompt if missing plugin
+						const itemType = selectedItem.linkAttr.type;
+						if (isEmptyItem && (itemType === ItemType.Dataview || itemType === ItemType.JsEngine || itemType === ItemType.Templater) && !this.ntb.adapters.hasPlugin(itemType)) {
+							const pluginModal = new MessageModal(
+								this.ntb,
+								t('setting.item-suggest-modal.title-plugin-required'),
+								t('setting.item-suggest-modal.label-plugin-required', { plugin: LINK_OPTIONS[itemType] }) + '\n\n' +
+									t('setting.item-suggest-modal.label-plugin-required-install'),
+								`obsidian://show-plugin?id=${itemType}`,
+								t('setting.item-suggest-modal.button-open-plugin')
+							);
+							pluginModal.open();
+							return;
+						}
+						const isScriptingEnabled = await this.openScriptPrompt([this.ntb.settingsManager.getDefaultItem(itemType)]);
+						if (!isScriptingEnabled) return;
+					}
 					if (isEmptyItem && parent) {
 						const itemContainer = parent.contentEl.querySelector('.note-toolbar-sortablejs-list') as HTMLElement;
 						if (itemContainer) {
@@ -618,27 +637,57 @@ export default class SettingsUIUtils {
 						return;
 					}
 
+					// toolbar rows (group/menu) build a fresh item pointing at the toolbar
+					const toolbarRowMatch = selectedItem.uuid.match(/^NEW_TOOLBAR:([^:]+):(group|menu)$/);
+					if (toolbarRowMatch) {
+						const [, targetToolbarId, toolbarRowType] = toolbarRowMatch;
+						if (!targetToolbarId || !toolbarRowType) return;
+						const targetToolbar = this.ntb.settingsManager.getToolbarById(targetToolbarId);
+						if (!targetToolbar) return;
+						const itemType = toolbarRowType as ItemType;
+						const newItem = this.ntb.settingsManager.getDefaultItem(itemType);
+						newItem.link = targetToolbar.uuid;
+						if (itemType === ItemType.Menu && targetToolbar.icon) newItem.icon = targetToolbar.icon;
+						await this.ntb.settingsManager.addToolbarItem(toolbar, newItem, toolbarInsertIndex);
+						toolbar.updated = new Date().toISOString();
+						await this.ntb.settingsManager.save();
+						if (parent) parent.display(newItem.uuid);
+						else new ItemModal(this.ntb, toolbar, newItem).open();
+						return;
+					}
+
 					const newItem = await this.ntb.settingsManager.duplicateToolbarItem(toolbar, selectedItem, toolbarInsertIndex);
+					// items created from the create rows start with their type's default icon
+					if (isEmptyItem) newItem.icon = getDefaultItemIcon(newItem.linkAttr.type);
+					// command/file rows carry a display label for the suggestion
+					// list; clear it so the created item shows its fallback name
+					// (file name without ".md", the command's current name), as
+					// form-created items do
+					const isCommandOrFileRow = selectedItem.uuid.startsWith('NEW_COMMAND:') || selectedItem.uuid.startsWith('NEW_FILE:');
+					if (isCommandOrFileRow) {
+						newItem.label = newItem.tooltip = '';
+					}
 					// reset the visibility setting, as there's no prior indication to the user as to its visibility
 					newItem.visibility = JSON.parse(JSON.stringify(DEFAULT_ITEM_VISIBILITY_SETTINGS)) as Visibility;
-
-					// confirm with user if they would like to enable scripting
-					const isScriptingEnabled = await this.openScriptPrompt([newItem]);
-					if (!isScriptingEnabled) return;
 
 					if (selectedItem.inGallery && !(await this.ntb.settingsManager.resolveGalleryItem(newItem))) return;
 					
 					toolbar.updated = new Date().toISOString();
 					await this.ntb.settingsManager.save(!isEmptyItem);
 
-					if (isEmptyItem) new ItemModal(this.ntb, toolbar, newItem).open()
+					// command/file items open in the item form so an icon or
+					// label can be assigned right away; without one they barely
+					// register as added. Gallery items arrive configured, so a
+					// notice is enough for them.
+					if (isEmptyItem || isCommandOrFileRow) new ItemModal(this.ntb, toolbar, newItem).open()
 					else new Notice(t('setting.add-item.notice-item-added', { toolbarName: toolbar.name, interpolation: { escapeValue: false } })).containerEl.addClass('mod-success');
 
 					parent?.display(newItem.uuid);
 				};
 				void handleSelectedItem();
 			},
-			mode
+			mode,
+			toolbar.uuid
 		);
 		modal.open();
 	}
@@ -745,7 +794,12 @@ export default class SettingsUIUtils {
 		let itemName = item.label || item.tooltip;
 
 		// fallback if no label or tooltip
-		if (!itemName) itemName = item.icon ? item.link : '';
+		if (!itemName) {
+			const fallbackName = [ItemType.Command, ItemType.File, ItemType.Folder, ItemType.Group, ItemType.Menu, ItemType.Uri].includes(item.linkAttr.type)
+				? getItemFallbackName(this.ntb, item)
+				: '';
+			itemName = fallbackName || (item.icon ? item.link : '');
+		}
 
 		itemNameEl.addClass("note-toolbar-item-suggester-name");
 		const itemLabelEl = itemNameEl.createSpan();
@@ -768,11 +822,16 @@ export default class SettingsUIUtils {
 			itemMeta.addClass("note-toolbar-item-suggester-type");
 			switch (item.linkAttr.type) {
 				case ItemType.Command:
+					setIcon(itemMeta, getCommandIcon());
 					setTooltip(itemMeta, t('setting.item.option-command'));
 					break;
 				case ItemType.File:
 					setIcon(itemMeta, 'file');
 					setTooltip(itemMeta, t('setting.item.option-file'));
+					break;
+				case ItemType.Group:
+					setIcon(itemMeta, 'chevrons-left-right-ellipsis');
+					setTooltip(itemMeta, t('setting.item.option-item-group'));
 					break;
 				case ItemType.Menu:
 					setIcon(itemMeta, 'menu');
@@ -814,8 +873,8 @@ export default class SettingsUIUtils {
 			itemDescEl.addClass('note-toolbar-item-suggester-note');
 			itemDescEl.setText(item.description);
 
-			// show the plugin(s) supported, or the command ID used
-			if ([ItemType.Command, ItemType.Dataview, ItemType.JsEngine, ItemType.Plugin, ItemType.Templater].includes(item.linkAttr.type)) {
+			// show the plugin(s) supported, or the command ID used, for Gallery and plugin items
+			if ((item.inGallery || item.linkAttr.type === ItemType.Plugin) && [ItemType.Command, ItemType.Dataview, ItemType.JsEngine, ItemType.Plugin, ItemType.Templater].includes(item.linkAttr.type)) {
 				const itemPluginText = this.getPluginNames(item);
 				if (itemPluginText) {
 					const pluginDescEl = el.createDiv();
