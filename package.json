@@ -49,7 +49,7 @@
     "eslint": "^10.13.0",
     "eslint-plugin-obsidianmd": "^0.6.0",
     "jsdom": "^31.0.1",
-    "obsidian": "^1.14.4",
+    "obsidian": "^1.16.0",
     "obsidian-test-mocks": "^8.2.0",
     "stylelint": "^18.1.0",
     "stylelint-config-standard": "^41.1.0",
