@@ -79,7 +79,7 @@ try {
 
     // ask before committing and pushing the version files
     await prompt('\n[release] Commit and push JSON files... (press ENTER):');
-    cmd(`git commit -m "build: release ${newVersion} update"`);
+    cmd(`git commit -m "build: release ${newVersion}"`);
     cmd('git push');
     console.log('\x1b[32m✓ Committed and pushed\x1b[0m');
 
