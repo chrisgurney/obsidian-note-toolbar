@@ -154,3 +154,22 @@ body.is-phone.ntb-is-sidedock-open .cg-note-toolbar-container[data-tbar-position
 .workspace-leaf-content[data-tbar-position*="props"] .metadata-container {
     margin-block-end: 0;
 }
+
+/*
+ * Obsidian 1.16 lays the note out as a grid on .cm-sizer when Backlinks in document is on:
+ *   [title] [properties] [text] [backlinks]
+ * Only the backlinks block is placed explicitly; everything else is auto-placed in DOM order.
+ * The toolbar container is inserted after .metadata-container, so it takes the text row and
+ * the note body ends up in an implicit row below the backlinks. Give the toolbar its own row
+ * and pin the body back to the text row. The extra row collapses to zero when there is no
+ * toolbar, so notes without one keep the stock layout.
+ */
+.markdown-source-view.mod-cm6 .cm-sizer.has-backlinks {
+    grid-template-rows: [title] auto [properties] auto [toolbar] auto [text] auto [backlinks] minmax(min-content, 1fr);
+    & > .cg-note-toolbar-container {
+        grid-row: toolbar;
+    }
+    & > .cm-contentContainer {
+        grid-row: text;
+    }
+}
