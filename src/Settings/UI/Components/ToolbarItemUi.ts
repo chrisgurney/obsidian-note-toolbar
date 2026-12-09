@@ -960,7 +960,6 @@ export default class ToolbarItemUi {
                                 await this.ntb.settingsManager.save();
                                 this.renderPreview(toolbarItem);
                                 // update this item's icon if it has none of its own
-                                // (empty, or still the menu default) and the selected toolbar has one
                                 if ((toolbarItem.icon === '' || toolbarItem.icon === getDefaultItemIcon(ItemType.Menu)) && menuToolbar?.icon) {
                                     void this.handleIconSelected(toolbarItem, menuToolbar.icon);
                                 }

@@ -20,8 +20,7 @@ export default class ItemSuggester extends AbstractInputSuggest<ToolbarItemSetti
         const lowerCaseInputStr = inputStr.toLowerCase();
 
         itemsToSearch.forEach((item: ToolbarItemSettings) => {
-            // match on the fallback name too, so items with no label or
-            // tooltip are findable by what they open
+            // match on the fallback name too
             if (itemMatchesSearch(item, getItemFallbackName(this.ntb, item), lowerCaseInputStr)) {
                 itemSuggestions.push(item);
             }

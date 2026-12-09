@@ -497,8 +497,7 @@ export function getItemFallbackName(ntb: NoteToolbarPlugin, item: ToolbarItemSet
 }
 
 /**
- * Icon representing command items: the command key on Apple platforms,
- * a terminal elsewhere.
+ * Icon representing command items.
  * @returns icon id
  */
 export function getCommandIcon(): string {
@@ -506,9 +505,7 @@ export function getCommandIcon(): string {
 }
 
 /**
- * Default icon for a newly created item of the given type, matching the
- * type's meta icon in suggesters. Types without an icon field (Group,
- * Break, Separator, Spreader) and internal types get none.
+ * Default icon for a newly created item of the given type.
  * @param itemType ItemType to get the default icon for
  * @returns icon id, or empty string for no default
  */
@@ -534,11 +531,7 @@ export function getDefaultItemIcon(itemType: ItemType): string {
 }
 
 /**
- * Returns true if an item matches a search string, matching on its label,
- * tooltip, link, description, and fallback name (see
- * getItemFallbackName), so items with no label or tooltip — a menu or
- * group item, say — are findable by the name of what they open. An item
- * with no usable name at all never matches.
+ * Returns true if an item matches a search string.
  * @param item ToolbarItemSettings to check.
  * @param fallbackName the item's fallback name, from getItemFallbackName.
  * @param searchString provided search string, lowercased.

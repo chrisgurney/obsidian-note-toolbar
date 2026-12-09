@@ -450,8 +450,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      */
     async isSearchMatch(item: ToolbarItemSettings, searchString: string): Promise<boolean> {
 
-        // match on the fallback name too, so items with no label or tooltip
-        // (menu and group items, say) are findable by what they open
+        // match on the fallback name too
         const fallbackName = getItemFallbackName(this.ntb, item);
         const itemName = item.label || item.tooltip || fallbackName;
         if (itemMatchesSearch(item, fallbackName, searchString)) {
@@ -670,9 +669,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
 
         const sortedSuggestions = [];
         
-        // remove duplicates (+ redundant item-suggester items); group and
-        // menu items for the same toolbar share a link, so their type is
-        // part of the key or one of the pair would be dropped
+        // remove duplicates (+ redundant item-suggester items); group and menu items share a link, so type is part of the key
         const seen = new Set<string>();
         for (const item of itemsToSort) {
             if (item.linkAttr.commandId === 'note-toolbar:open-item-suggester') continue;
@@ -688,8 +685,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         sortedSuggestions.sort((a, b) => {
             const aItemNameRaw = this.cleanString(a.label || a.tooltip || '');
             const bItemNameRaw = this.cleanString(b.label || b.tooltip || '');
-            // rank items with no label or tooltip by their fallback name,
-            // so a menu item found by its toolbar's name sorts by it
+            // rank items with no label or tooltip by their fallback name
             const aItemName = this.cleanString((!this.ntb.vars.hasVars(a.label) ? a.label : '') || 
                 (!this.ntb.vars.hasVars(a.tooltip) ? a.tooltip : '') || getItemFallbackName(this.ntb, a));
             const bItemName = this.cleanString((!this.ntb.vars.hasVars(b.label) ? b.label : '') || 
@@ -771,8 +767,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                     previewContainerEl.addClass('setting-item-description');
                     const previewEl = previewContainerEl.createDiv();
                     previewEl.addClass('note-toolbar-setting-toolbar-list-preview-item');
-                    // pass the settings manager so group items show as named
-                    // chips, as they do in the settings toolbar list
+                    // pass the settings manager so group items show as named chips
                     previewEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, this.ntb.settingsManager));
                     const tbarEl = previewEl.querySelector('.note-toolbar-setting-tbar-preview');
                     // only apply fade if the preview is overflowing
