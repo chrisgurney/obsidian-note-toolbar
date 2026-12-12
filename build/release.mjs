@@ -28,11 +28,12 @@ function prompt(question) {
     });
 }
 
-const newVersion = process.argv[2];
+const prepareOnly = process.argv.includes('--prepare-only');
+const newVersion = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 
 if (!newVersion) {
     console.error('Error: Version number required');
-    console.log('Usage: npm run release <version>');
+    console.log('Usage: npm run release <version> [--prepare-only]');
     console.log('Example: npm run release 1.2.3');
     process.exit(1);
 }
@@ -51,6 +52,14 @@ try {
     packageJson.version = newVersion;
     writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n');
     console.log('\x1b[32m✓ package.json updated\x1b[0m');
+
+    // update package-lock.json root versions
+    const packageLockPath = path.join(rootDir, 'package-lock.json');
+    const packageLock = JSON.parse(readFileSync(packageLockPath, 'utf-8'));
+    packageLock.version = newVersion;
+    packageLock.packages[''].version = newVersion;
+    writeFileSync(packageLockPath, JSON.stringify(packageLock, null, 2) + '\n');
+    console.log('\x1b[32m✓ package-lock.json updated\x1b[0m');
 
     // read minAppVersion from manifest.json and bump version to target version
     const manifestPath = path.join(rootDir, 'manifest.json');
@@ -72,22 +81,24 @@ try {
         console.log('\x1b[32m✓ versions.json updated\x1b[0m');
     }
 
-    // git add the version files
-    console.log('\n[release] Adding JSON files to git...');
-    cmd('git add manifest.json package.json versions.json');
-    console.log('\x1b[32m✓ Files added to git\x1b[0m');
+    if (!prepareOnly) {
+        // git add the version files
+        console.log('\n[release] Adding JSON files to git...');
+        cmd('git add manifest.json package.json package-lock.json versions.json');
+        console.log('\x1b[32m✓ Files added to git\x1b[0m');
 
-    // ask before committing and pushing the version files
-    await prompt('\n[release] Commit and push JSON files... (press ENTER):');
-    cmd(`git commit -m "build: release ${newVersion}"`);
-    cmd('git push');
-    console.log('\x1b[32m✓ Committed and pushed\x1b[0m');
+        // ask before committing and pushing the version files
+        await prompt('\n[release] Commit and push JSON files... (press ENTER):');
+        cmd(`git commit -m "build: release ${newVersion}"`);
+        cmd('git push');
+        console.log('\x1b[32m✓ Committed and pushed\x1b[0m');
 
-    // ask before creating and pushing tag
-    await prompt(`\n[release] Create and push tag "${newVersion}"... (press ENTER):`);
-    cmd(`git tag -a "${newVersion}" -m "${newVersion}"`);
-    cmd(`git push origin "${newVersion}"`);
-    console.log('\x1b[32m✓ Tag created and pushed\x1b[0m');
+        // ask before creating and pushing tag
+        await prompt(`\n[release] Create and push tag "${newVersion}"... (press ENTER):`);
+        cmd(`git tag -a "${newVersion}" -m "${newVersion}"`);
+        cmd(`git push origin "${newVersion}"`);
+        console.log('\x1b[32m✓ Tag created and pushed\x1b[0m');
+    }
 } catch (error) {
     console.error('\x1b[31m[release] Error:\x1b[0m', error.message);
     process.exit(1);
