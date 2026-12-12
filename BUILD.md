@@ -10,8 +10,8 @@
 
 ## Release process
 
-1. Run the **Prepare release** workflow from the [Actions tab](https://github.com/chrisgurney/obsidian-note-toolbar/actions/workflows/prepare-release.yml), entering the version number. Use the dry-run option to validate the version changes without committing, tagging, or creating a release.
-2. Wait for the Prepare release and Release workflows to finish. The Release workflow creates a draft release, marked as a pre-release for beta versions.
+1. Run the **Prepare release** workflow from the [Actions tab](https://github.com/chrisgurney/obsidian-note-toolbar/actions/workflows/prepare-release.yml), entering the numeric version number. For a beta, enable **prerelease**; use the dry-run option to validate the release without committing, tagging, or creating a release.
+2. Wait for the Prepare release and Release workflows to finish. A stable release updates and commits the version files on `master` before tagging. A prerelease tags the current `master` commit without changing its version files, and the Release workflow sets the uploaded `manifest.json` version to the tag and marks the draft as a pre-release.
 3. Edit and publish the release [on GitHub](https://github.com/chrisgurney/obsidian-note-toolbar/releases).
 
 Local fallback: run `npm run check:install` if any dependencies were updated since the latest release, then run `npm run release VERSIONNUMBER`.
