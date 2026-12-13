@@ -23,7 +23,6 @@ Test with the [BRAT plugin ↗](https://github.com/TfTHacker/obsidian42-brat). S
 ### Method 1: Using a beta branch
 
 1. Create a branch and make the beta changes. Update `releaseVersion` in `package.json` if needed; the branch `manifest.json` may already carry the beta version, but it does not have to.
-1. Make sure the branch contains the Prepare release and Release workflow files. Branches created after those workflows land on `master` inherit them; older branches need them merged or cherry-picked in.
 1. Run **Prepare release** from the beta branch with the numeric beta version and **prerelease** enabled.
 1. Edit and publish the draft pre-release [on GitHub](https://github.com/chrisgurney/obsidian-note-toolbar/releases).
 1. Use the [BRAT plugin](https://github.com/TfTHacker/obsidian42-brat/) to get the latest version.
