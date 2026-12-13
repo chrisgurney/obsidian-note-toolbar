@@ -128,6 +128,12 @@ body {
                  --ntb-tbar-top-spacing-md: calc(var(--view-header-height) + var(--ntb-tbar-top-spacing-pad));
              }
          }
+         /* Obsidian 1.16 native interface: the native top bar covers the safe area plus the view header height, so the toolbar needs the extra offset to sit below it (#694) */
+         &.has-native-chrome {
+             --ntb-tbar-top-pt-phone: calc(var(--safe-area-inset-top) + var(--view-header-height));
+             /* keep the floating button above the native bottom navigation */
+             --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 8px);
+         }
          &.ntb-is-not-markdown {
              --ntb-tbar-top-spacing-md: 0px;
              &.is-floating-nav {
@@ -162,10 +168,6 @@ body {
             & .mobile-navbar {
                 display: none;
             }
-         }
-         /* keep the floating button above the native bottom navigation */
-         &.has-native-chrome {
-            --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 8px);
          }
 
          /* animate the top header's vertical position so it doesn't just pop into place when the toolbar adjusts */
