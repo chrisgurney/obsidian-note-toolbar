@@ -1,7 +1,14 @@
 name: CI
+run-name: >-
+  ${{
+    github.event_name == 'pull_request'
+    && format('CI · PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title)
+    || format('CI · {0} · {1}', github.ref_name, github.event.head_commit.message)
+  }}
 
 on:
   push:
+    branches: ["**"]
   pull_request:
 
 permissions:
@@ -9,6 +16,7 @@ permissions:
 
 jobs:
   build:
+    # job name is the required status check in the master ruleset; rename both together
     name: build
     runs-on: ubuntu-latest
 
@@ -31,12 +39,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
+      - name: Run tests with coverage
+        id: test
         run: npm run test:coverage
 
       - name: Upload coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: tests/coverage/

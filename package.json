@@ -1,6 +1,6 @@
 {
   "name": "obsidian-note-toolbar",
-  "version": "1.36.16",
+  "version": "1.36.17",
   "releaseVersion": "1.36",
   "settingsVersion": 20260812.1,
   "description": "Obsidian plugin that adds customizable toolbars to your notes.",
@@ -49,7 +49,7 @@
     "eslint": "^10.13.0",
     "eslint-plugin-obsidianmd": "^0.6.0",
     "jsdom": "^31.0.1",
-    "obsidian": "^1.14.4",
+    "obsidian": "^1.16.0",
     "obsidian-test-mocks": "^8.2.0",
     "stylelint": "^18.1.0",
     "stylelint-config-standard": "^41.1.0",
@@ -65,7 +65,7 @@
     "sortablejs": "^1.15.2"
   },
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.12"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
