@@ -29,3 +29,11 @@ data.json
 
 # Test coverage output
 tests/coverage/
+
+# Sample vault: Obsidian writes workspace state when opened in place,
+# and the plugin symlink lives under .obsidian/plugins/
+tests/vault/.obsidian/*
+!tests/vault/.obsidian/community-plugins.json
+
+# Seeded settings for the sample vault (data.json is ignored above)
+!tests/vault/seed/data.json
