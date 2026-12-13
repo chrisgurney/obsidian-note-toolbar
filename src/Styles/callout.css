@@ -67,6 +67,8 @@ body.is-phone .mod-root .cg-note-toolbar-container[data-tbar-position="top"] {
     border: 4px dashed var(--background-secondary);
     margin: 0em;
     padding: 1em;
+    /* fix: Obsidian 1.16 indents callout content to the title; the icon is hidden here */
+    --callout-content-indent: 0;
     & .callout-content {
         color: var(--background-secondary);       
     }
@@ -102,6 +104,8 @@ body .workspace .callout[data-callout="note-toolbar"] {
     padding: 0;
     padding-inline: var(--cg-nt-tbar-padding-inline);
     width: 100%;
+    /* fix: Obsidian 1.16 indents callout content to the title; the title is hidden here */
+    --callout-content-indent: 0;
 
     & .callout-title {
         display: none;
