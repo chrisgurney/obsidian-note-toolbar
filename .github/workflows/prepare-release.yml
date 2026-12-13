@@ -5,16 +5,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Numeric version to release (for example, 1.37.01)
+        description: Version (e.g. 1.37.01)
         required: true
         type: string
       prerelease:
-        description: Mark as a prerelease and leave the selected branch's version files unchanged
+        description: "Prerelease: tag only; version files unchanged"
         required: true
         default: false
         type: boolean
       dry_run:
-        description: Validate and show the version changes without pushing or tagging
+        description: "Dry run: validate and preview; no push or tag"
         required: true
         default: false
         type: boolean
