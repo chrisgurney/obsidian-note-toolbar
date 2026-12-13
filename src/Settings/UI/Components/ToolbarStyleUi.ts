@@ -3,6 +3,7 @@ import NoteToolbarPlugin from "main";
 import { debounce, ItemView, MarkdownView, Setting, SettingGroup } from "obsidian";
 import StyleModal from "../Modals/StyleModal";
 import ToolbarSettingsModal from "../Modals/ToolbarSettingsModal";
+import { isInstanceOf } from "Utils/Utils";
 import { getDisclaimersFr, getValueForKey, learnMoreFr } from "../Utils/SettingsUIUtils";
 
 export default class ToolbarStyleUi {
@@ -342,7 +343,7 @@ export default class ToolbarStyleUi {
             const listEl = styleLists[itemArray === this.toolbar.defaultStyles ? 0 : 1];
             const removeButtons = listEl?.querySelectorAll('.extra-setting-button');
             const button = removeButtons?.[Math.min(index, removeButtons.length - 1)];
-            if (button?.instanceOf(HTMLElement)) button.focus();
+            if (isInstanceOf(button, HTMLElement)) button.focus();
         }
     }
 

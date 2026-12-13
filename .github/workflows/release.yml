@@ -1,12 +1,21 @@
 name: Release Obsidian plugin
+run-name: Release ${{ github.ref_name }} · build, attest, draft release
 
 on:
   push:
     tags:
       - "*"
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark the draft release as a prerelease
+        required: true
+        default: false
+        type: boolean
 
 jobs:
   build:
+    name: Build, attest & draft release
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -14,18 +23,44 @@ jobs:
       attestations: write
 
     steps:
-      - uses: actions/checkout@v5
+      - name: Require a tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "Run this workflow from a release tag."
+          exit 1
 
-      - name: Use Node.js
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
 
-      - name: Build plugin
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync release manifest version
+        env:
+          TAG: ${{ github.ref_name }}
+          PRERELEASE_INPUT: ${{ inputs.prerelease }}
         run: |
-          npm ci
-          npm run build
+          manifest_version="$(node -p "require('./manifest.json').version")"
+          if [[ "$PRERELEASE_INPUT" == "true" || "$manifest_version" != "$TAG" ]]; then
+            echo "PRERELEASE=true" >> "$GITHUB_ENV"
+          else
+            echo "PRERELEASE=false" >> "$GITHUB_ENV"
+          fi
+          node <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          manifest.version = process.env.TAG;
+          fs.writeFileSync('manifest.json', JSON.stringify(manifest, null, '\t'));
+          NODE
+
+      - name: Build plugin
+        run: npm run build
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v3
@@ -34,13 +69,19 @@ jobs:
             main.js
             styles.css
 
-      - name: Create release
+      - name: Create draft GitHub release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${GITHUB_REF#refs/tags/}"
+          title="v$tag"
+          args=(--draft)
+          if [[ "$PRERELEASE" == "true" ]]; then
+            title="$title (beta)"
+            args+=(--prerelease)
+          fi
+          args+=(--title="$title")
 
           gh release create "$tag" \
-            --title="v$tag" \
-            --draft \
+            "${args[@]}" \
             main.js manifest.json styles.css

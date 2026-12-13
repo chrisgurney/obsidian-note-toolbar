@@ -6,6 +6,7 @@ import RulesModal from "Settings/UI/Modals/RulesModal";
 import ShareModal from "Settings/UI/Modals/ShareModal";
 import StyleModal from "Settings/UI/Modals/StyleModal";
 import ToolbarSettingsModal from "Settings/UI/Modals/ToolbarSettingsModal";
+import { isInstanceOf } from "Utils/Utils";
 import { TbarData } from "./ToolbarRenderer";
 
 
@@ -28,7 +29,7 @@ export default class ContextMenu {
 
 		// figure out what item was clicked on (if any)
 		let toolbarItemEl: Element | null;
-		if (event.targetNode?.instanceOf(HTMLLIElement)) {
+		if (isInstanceOf(event.targetNode, HTMLLIElement)) {
 			toolbarItemEl = (event.target as Element).querySelector('.cg-note-toolbar-item');
 		}
 		else {

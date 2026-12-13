@@ -497,6 +497,54 @@ export function getItemFallbackName(ntb: NoteToolbarPlugin, item: ToolbarItemSet
 }
 
 /**
+ * Icon representing command items.
+ * @returns icon id
+ */
+export function getCommandIcon(): string {
+	return (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
+}
+
+/**
+ * Default icon for a newly created item of the given type.
+ * @param itemType ItemType to get the default icon for
+ * @returns icon id, or empty string for no default
+ */
+export function getDefaultItemIcon(itemType: ItemType): string {
+	switch (itemType) {
+		case ItemType.Command:
+			return getCommandIcon();
+		case ItemType.File:
+			return 'file';
+		case ItemType.Uri:
+			return 'globe';
+		case ItemType.Dataview:
+		case ItemType.JavaScript:
+		case ItemType.JsEngine:
+			return 'scroll';
+		case ItemType.Templater:
+			return 'templater-icon';
+		case ItemType.Menu:
+			return 'menu';
+		default:
+			return '';
+	}
+}
+
+/**
+ * Returns true if an item matches a search string.
+ * @param item ToolbarItemSettings to check.
+ * @param fallbackName the item's fallback name, from getItemFallbackName.
+ * @param searchString provided search string, lowercased.
+ * @returns true if match; false otherwise.
+ */
+export function itemMatchesSearch(item: ToolbarItemSettings, fallbackName: string, searchString: string): boolean {
+	const itemName = item.label || item.tooltip || fallbackName || (item.icon ? item.link : '');
+	if (!itemName) return false;
+	const itemStrings = `${item.label} ${item.tooltip} ${item.link} ${item.description ?? ''} ${fallbackName}`.toLowerCase();
+	return itemStrings.includes(searchString);
+}
+
+/**
  * Returns the best display text for a toolbar item without resolving
  * variables: the label if it has none, else the tooltip if it has none,
  * else what the item does, else its link or command ID. Used where a title
@@ -666,6 +714,15 @@ export function insertTextAtCursor(app: App, textToInsert: string) {
 		editor.replaceRange(text, cursor);
 		editor.setCursor(cursor.line, cursor.ch + text.length);
 	}
+}
+
+/**
+ * instanceof that also matches objects from other windows.
+ */
+export function isInstanceOf<T>(obj: unknown, ctor: abstract new (...args: never[]) => T): obj is T {
+	const win = (obj as Node | null)?.ownerDocument?.defaultView ?? (obj as UIEvent | null)?.view ?? activeWindow;
+	const realmCtor = (win as unknown as Record<string, unknown>)[ctor.name] as (abstract new (...args: never[]) => T) | undefined;
+	return obj instanceof (realmCtor ?? ctor);
 }
 
 export function isUuid(value: string): boolean {

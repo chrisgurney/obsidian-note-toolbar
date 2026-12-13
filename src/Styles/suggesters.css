@@ -43,6 +43,10 @@
     width: 100%;
 }
 
+.note-toolbar-item-suggestion-container {
+    align-items: center;
+}
+
 .note-toolbar-tbar-suggestion-container {
     flex-direction: column;
 }
@@ -56,6 +60,45 @@
         display: block;
         margin: 0 auto;
     }
+}
+
+/* Add item modal: action rows (create/gallery) sit outdented from the
+   suggestion rows, with space between the persistent pair and the results */
+.note-toolbar-item-suggestion-action {
+    padding-left: var(--size-4-1);
+}
+.note-toolbar-item-suggestion-action-start {
+    margin-top: var(--size-4-3);
+}
+
+.note-toolbar-item-suggestion-action-end {
+    margin-bottom: var(--size-4-3);
+}
+
+/* Add item modal: toolbar previews sit on one line under the row,
+   left-aligned in the secondary text colour, fading at the right
+   when the items overflow */
+.note-toolbar-item-suggestion .setting-item-description {
+    align-self: stretch;
+}
+
+.note-toolbar-item-suggestion .note-toolbar-setting-tbar-preview {
+    color: var(--text-muted);
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-height: calc(var(--line-height-tight) * 1em);
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+    & svg {
+        color: var(--text-muted);
+    }
+}
+
+.note-toolbar-item-suggestion-preview-fade {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 3em), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 3em), transparent);
 }
 
 .note-toolbar-icon-suggestion {
