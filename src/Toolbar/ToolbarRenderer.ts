@@ -2,7 +2,7 @@ import { Rect } from "@codemirror/view";
 import NoteToolbarPlugin from "main";
 import { FrontMatterCache, getIcon, ItemView, MarkdownView, Menu, MenuItem, MenuPositionDef, Notice, Platform, setIcon, setTooltip, TFile, TFolder } from "obsidian";
 import { DefaultStyleType, ErrorBehavior, ItemType, LocalVar, MobileStyleType, OBSIDIAN_UI_ELEMENTS, PositionType, ScriptContext, t, ToggleUiStateType, ToolbarItemSettings, ToolbarSettings, ToolbarStyle, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP, VIEW_TYPE_WHATS_NEW } from "Settings/NoteToolbarSettings";
-import { calcComponentVisToggles, getItemDisplayText, getItemFallbackName, getViewId, hasStyle, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
+import { calcComponentVisToggles, getItemDisplayText, getItemFallbackName, getViewId, hasStyle, isInstanceOf, isValidUri, putFocusInMenu, waitFor } from "Utils/Utils";
 
 // note: make sure CSS is updated if these are changed
 export enum TbarData {
@@ -210,7 +210,7 @@ export default class ToolbarRenderer {
                         await this.renderAsMenu(toolbar, file).then(menu => {
                             navigator.vibrate(50);
                             menu.showAtPosition(event);
-                            if (event.instanceOf(KeyboardEvent)) putFocusInMenu();
+                            if (isInstanceOf(event, KeyboardEvent)) putFocusInMenu();
                         });
                     });
                 }
