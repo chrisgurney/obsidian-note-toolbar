@@ -1,0 +1,144 @@
+name: Prepare release
+run-name: Prepare release ${{ inputs.version }}${{ inputs.prerelease && ' (prerelease)' || '' }}${{ inputs.dry_run && ' (dry run)' || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version (e.g. 1.37.01)
+        required: true
+        type: string
+      prerelease:
+        description: "Prerelease: tag only; version files unchanged"
+        required: true
+        default: false
+        type: boolean
+      dry_run:
+        description: "Dry run: validate and preview; no push or tag"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Bump, check, tag & dispatch release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require master for stable releases
+        if: ${{ github.ref != 'refs/heads/master' && !inputs.prerelease }}
+        run: |
+          echo "Stable releases must run from master. Prereleases may run from a branch."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version: $VERSION"
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "Tag already exists: $VERSION"
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update version files
+        if: ${{ !inputs.prerelease }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node build/release.mjs "$VERSION" --prepare-only
+
+      - name: Check plugin
+        run: |
+          npm run check
+          npm test
+          npm run check:skills
+          npm run check:i18n -- --strict
+
+      - name: Verify version changes
+        env:
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          git diff --check
+          git diff --stat
+          if [[ "$PRERELEASE" == "true" ]]; then
+            unexpected="$(git diff --name-only)"
+          else
+            unexpected="$(git diff --name-only | grep -Ev '^(manifest\.json|package\.json|package-lock\.json|versions\.json)$' || true)"
+          fi
+          if [[ -n "$unexpected" ]]; then
+            echo "Unexpected changed files:"
+            echo "$unexpected"
+            exit 1
+          fi
+
+      - name: Summarize dry run
+        if: inputs.dry_run
+        env:
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          {
+            echo "Dry run for $VERSION completed."
+            echo
+            if [[ "$PRERELEASE" == "true" ]]; then
+              echo "Prerelease: tag the current $GITHUB_REF_NAME commit as $VERSION without changing the selected branch's version files."
+              echo "The Release workflow will set the uploaded manifest.json version to $VERSION and mark the draft as a prerelease."
+            else
+              echo '```diff'
+              git diff -- manifest.json package.json package-lock.json versions.json
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and tag release
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$PRERELEASE" == "true" ]]; then
+            git tag -a "$VERSION" -m "$VERSION"
+            git push origin "refs/tags/$VERSION"
+          else
+            git add manifest.json package.json package-lock.json versions.json
+            git commit -m "build: release $VERSION"
+            git tag -a "$VERSION" -m "$VERSION"
+            git push --atomic origin HEAD:master "refs/tags/$VERSION"
+          fi
+
+      - name: Dispatch release workflow
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: gh workflow run release.yml --ref "$VERSION" -f prerelease="$PRERELEASE"
