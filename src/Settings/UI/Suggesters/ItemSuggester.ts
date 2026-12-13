@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { AbstractInputSuggest } from "obsidian";
 import { ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { getItemFallbackName, itemMatchesSearch } from "Utils/Utils";
 
 export default class ItemSuggester extends AbstractInputSuggest<ToolbarItemSettings> {
 
@@ -19,10 +20,8 @@ export default class ItemSuggester extends AbstractInputSuggest<ToolbarItemSetti
         const lowerCaseInputStr = inputStr.toLowerCase();
 
         itemsToSearch.forEach((item: ToolbarItemSettings) => {
-            let itemName = item.label || item.tooltip;
-            if (!itemName) itemName = item.icon ? item.link : '';
-            const itemStrings = `${item.label} ${item.tooltip} ${item.link} ${item.description ?? ''}`.toLowerCase();
-            if (itemName && itemStrings.includes(lowerCaseInputStr)) {
+            // match on the fallback name too
+            if (itemMatchesSearch(item, getItemFallbackName(this.ntb, item), lowerCaseInputStr)) {
                 itemSuggestions.push(item);
             }
         });
@@ -32,7 +31,7 @@ export default class ItemSuggester extends AbstractInputSuggest<ToolbarItemSetti
             const q = lowerCaseInputStr;
 
             const getKey = (item: ToolbarItemSettings): string =>
-                (item.label || item.tooltip || item.link || '').toLowerCase();
+                (item.label || item.tooltip || getItemFallbackName(this.ntb, item) || item.link || '').toLowerCase();
 
             const aKey = getKey(a);
             const bKey = getKey(b);

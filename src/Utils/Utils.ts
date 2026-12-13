@@ -448,9 +448,7 @@ export function formatSidebarError(args: unknown[], callout?: string): string {
  */
 export function getItemText(ntb: NoteToolbarPlugin, toolbarItem: ToolbarItemSettings, ignoreVars: boolean = false): string {
 	if (ignoreVars) {
-		if (ntb.vars.hasVars(toolbarItem.label)) {
-			return ntb.vars.hasVars(toolbarItem.tooltip) ? '' : toolbarItem.tooltip ?? '';
-		}
+		return getItemDisplayText(ntb, toolbarItem);
 	}
     return toolbarItem.label || toolbarItem.tooltip || '';
 }
@@ -496,6 +494,74 @@ export function getItemFallbackName(ntb: NoteToolbarPlugin, item: ToolbarItemSet
 	// last resort: the icon's name, as words (e.g. "arrow-up" reads as "Arrow up")
 	return item.icon ? item.icon.replace(/-/g, ' ').replace(/^./, char => char.toLocaleUpperCase()) : '';
 
+}
+
+/**
+ * Icon representing command items.
+ * @returns icon id
+ */
+export function getCommandIcon(): string {
+	return (Platform.isMacOS || Platform.isIosApp) ? 'command' : 'terminal';
+}
+
+/**
+ * Default icon for a newly created item of the given type.
+ * @param itemType ItemType to get the default icon for
+ * @returns icon id, or empty string for no default
+ */
+export function getDefaultItemIcon(itemType: ItemType): string {
+	switch (itemType) {
+		case ItemType.Command:
+			return getCommandIcon();
+		case ItemType.File:
+			return 'file';
+		case ItemType.Uri:
+			return 'globe';
+		case ItemType.Dataview:
+		case ItemType.JavaScript:
+		case ItemType.JsEngine:
+			return 'scroll';
+		case ItemType.Templater:
+			return 'templater-icon';
+		case ItemType.Menu:
+			return 'menu';
+		default:
+			return '';
+	}
+}
+
+/**
+ * Returns true if an item matches a search string.
+ * @param item ToolbarItemSettings to check.
+ * @param fallbackName the item's fallback name, from getItemFallbackName.
+ * @param searchString provided search string, lowercased.
+ * @returns true if match; false otherwise.
+ */
+export function itemMatchesSearch(item: ToolbarItemSettings, fallbackName: string, searchString: string): boolean {
+	const itemName = item.label || item.tooltip || fallbackName || (item.icon ? item.link : '');
+	if (!itemName) return false;
+	const itemStrings = `${item.label} ${item.tooltip} ${item.link} ${item.description ?? ''} ${fallbackName}`.toLowerCase();
+	return itemStrings.includes(searchString);
+}
+
+/**
+ * Returns the best display text for a toolbar item without resolving
+ * variables: the label if it has none, else the tooltip if it has none,
+ * else what the item does, else its link or command ID. Used where a title
+ * is needed synchronously and raw variables must not show.
+ * @param ntb Plugin instance.
+ * @param item ToolbarItemSettings to derive text for.
+ * @returns display text, or an empty string if nothing usable is available.
+ */
+export function getItemDisplayText(ntb: NoteToolbarPlugin, item: ToolbarItemSettings): string {
+	const label = item.label ?? '';
+	if (label && !ntb.vars.hasVars(label)) return label;
+	const tooltip = item.tooltip ?? '';
+	if (tooltip && !ntb.vars.hasVars(tooltip)) return tooltip;
+	return getItemFallbackName(ntb, item)
+		|| (item.linkAttr.type === ItemType.Command && item.linkAttr.commandId
+			? item.linkAttr.commandId
+			: item.link);
 }
 
 /**
@@ -650,6 +716,15 @@ export function insertTextAtCursor(app: App, textToInsert: string) {
 	}
 }
 
+/**
+ * instanceof that also matches objects from other windows.
+ */
+export function isInstanceOf<T>(obj: unknown, ctor: abstract new (...args: never[]) => T): obj is T {
+	const win = (obj as Node | null)?.ownerDocument?.defaultView ?? (obj as UIEvent | null)?.view ?? activeWindow;
+	const realmCtor = (win as unknown as Record<string, unknown>)[ctor.name] as (abstract new (...args: never[]) => T) | undefined;
+	return obj instanceof (realmCtor ?? ctor);
+}
+
 export function isUuid(value: string): boolean {
 	const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 	return uuidRegex.test(value);
@@ -689,7 +764,6 @@ export function putFocusInMenu() {
 		const downArrowEvent = new KeyboardEvent('keydown', {
 			key: 'ArrowDown',
 			code: 'ArrowDown',
-			keyCode: 40, // Note: keyCode is deprecated
 			bubbles: true,
 			cancelable: true
 		});

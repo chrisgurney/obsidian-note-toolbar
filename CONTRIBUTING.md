@@ -59,6 +59,8 @@ Then, in Obsidian:
 
 > If the plugin does not appear, check the symlink target contains `main.js`, `manifest.json`, and `styles.css`, and the symlink is named `obsidian-note-toolbar` inside `.obsidian/plugins/`.
 
+The repository includes a sample vault at `tests/vault`, with seeded settings and notes that exercise toolbars, folder rules, callouts, and text selection. Copy it out of the repository, link the plugin into the copy as above, and follow its README to seed the settings. It is the quickest way to a test vault that already renders toolbars.
+
 ### Reloading after a rebuild
 
 Obsidian does not always reload a plugin automatically. Reload the page (`command R` on Mac) via the Developer Console, or disable and re-enable the plugin in Settings.
@@ -95,7 +97,7 @@ Fix every failure before opening a pull request. If a check fails only on your m
 
 ## Manual smoke checklist
 
-Automated checks do not prove the plugin works in Obsidian. In your test vault, with the development build:
+Automated checks do not prove the plugin works in Obsidian. In your test vault, with the development build (the sample vault at `tests/vault` covers steps 1 to 4):
 
 1. Create a toolbar and check it renders in a note.
 2. Map a folder to a toolbar and check it appears for a note in that folder.

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-note-toolbar",
-  "version": "1.36.13",
+  "version": "1.36.17",
   "releaseVersion": "1.36",
   "settingsVersion": 20260812.1,
   "description": "Obsidian plugin that adds customizable toolbars to your notes.",
@@ -11,21 +11,26 @@
     "build:skills": "node build/copy-skill-references.mjs",
     "check": "npm run lint && npm run typecheck && npm run stylelint && npm run build",
     "check:install": "npm ci --dry-run",
-    "check:lang": "node build/check-lang.mjs",
-    "check:nbsp": "node build/check-lang-nbsp.mjs",
+    "check:i18n": "node build/check-i18n.mjs",
+    "check:i18n-nbsp": "node build/check-i18n-nbsp.mjs",
     "check:skills": "node build/copy-skill-references.mjs --check",
+    "clean:cache": "node -e \"require('fs').rmSync('node_modules/.cache', { recursive: true, force: true })\"",
     "dev": "npm run prebuild && node esbuild.config.mjs",
     "docs": "node build/docs.mjs",
     "docs:watch": "node build/docs.mjs --watch",
-    "lang:nbsp-escape": "node build/lang-nbsp-escape.mjs",
+    "i18n:download": "crowdin download",
+    "i18n:nbsp-escape": "node build/i18n-nbsp-escape.mjs",
+    "i18n:upload": "crowdin upload sources",
     "lint": "npx eslint .",
     "prebuild": "node build/generate-version.mjs",
     "prelint": "node build/generate-version.mjs",
     "pretest": "node build/generate-version.mjs",
+    "pretest:coverage": "node build/generate-version.mjs",
     "pretypecheck": "node build/generate-version.mjs",
     "release": "node build/release.mjs",
     "stylelint": "npx stylelint '**/*.css'",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit --skipLibCheck"
   },
   "keywords": [],
@@ -35,29 +40,35 @@
     "node": ">=24"
   },
   "devDependencies": {
+    "@crowdin/cli": "^5.6.0",
     "@types/node": "^26.6.4",
     "@types/sortablejs": "^1.15.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "chokidar": "^6.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
-    "eslint-plugin-obsidianmd": "^0.5.1",
-    "jsdom": "^30.1.3",
-    "obsidian": "^1.14.4",
-    "obsidian-test-mocks": "^8.0.0",
-    "stylelint": "^18.0.0",
-    "stylelint-config-standard": "^41.0.0",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "jsdom": "^31.0.1",
+    "obsidian": "^1.16.0",
+    "obsidian-test-mocks": "^8.2.0",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard": "^41.1.0",
     "tslib": "^2.9.1",
     "typedoc": "^0.28.14",
     "typedoc-plugin-markdown": "^4.13.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.1"
   },
   "dependencies": {
     "@codemirror/view": "6.43.13",
     "sortablejs": "^1.15.2"
   },
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.12"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }

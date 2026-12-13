@@ -1,0 +1,514 @@
+{
+	"version": 20260812.1,
+	"showWhatsNew": false,
+	"defaultToolbar": "c61a07f8-bd1e-4baf-a75f-5b02e53a67d9",
+	"textToolbar": "3eebf0f6-3e36-4e66-8a9f-17acd1145f81",
+	"rules": [
+		{
+			"id": "a5cbaf19-3b1d-4454-a786-dc6d1c411a80",
+			"toolbar": "fe230160-fb16-4613-a1eb-e48e8ca931dc",
+			"conjunction": "and",
+			"conditions": [
+				{
+					"id": "60c29da6-821a-4fc9-b0bb-e10ac40cf9a4",
+					"field": "folder",
+					"operator": "is",
+					"value": "Folder"
+				}
+			]
+		}
+	],
+	"toolbars": [
+		{
+			"uuid": "c61a07f8-bd1e-4baf-a75f-5b02e53a67d9",
+			"name": "Sample: Main",
+			"commandPosition": "float",
+			"customClasses": "",
+			"defaultItem": null,
+			"defaultStyles": [
+				"border",
+				"even"
+			],
+			"hasCommand": false,
+			"items": [
+				{
+					"uuid": "4bf3884e-cd2e-47d9-ab21-ccb38d37ab9a",
+					"icon": "bold",
+					"label": "Bold",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "editor:toggle-bold",
+						"hasVars": false,
+						"type": "command"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "4b08fbf1-1442-4c39-9be9-c8edebd9fb18",
+					"icon": "home",
+					"label": "Home",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "Home.md",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "file"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "e1d89cbd-5e6d-4a64-aa3e-45c68b88b17a",
+					"icon": "globe",
+					"label": "Obsidian",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "https://obsidian.md",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "uri"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "2262ea36-4380-48ad-99bc-b764466bb8c8",
+					"icon": "",
+					"label": "",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "separator"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "fc8c7d41-e681-4419-a71f-988d28e89d5b",
+					"icon": "pin",
+					"label": "Pin",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "workspace:toggle-pin",
+						"hasVars": false,
+						"type": "command"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				}
+			],
+			"mobileStyles": [],
+			"position": {
+				"desktop": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"mobile": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"tablet": {
+					"allViews": {
+						"position": "props"
+					}
+				}
+			},
+			"updated": "2026-12-13T00:00:00.000Z"
+		},
+		{
+			"uuid": "fe230160-fb16-4613-a1eb-e48e8ca931dc",
+			"name": "Sample: Folder",
+			"commandPosition": "float",
+			"customClasses": "",
+			"defaultItem": null,
+			"defaultStyles": [
+				"border"
+			],
+			"hasCommand": false,
+			"items": [
+				{
+					"uuid": "8018a0c9-bf4f-4e10-87c0-cdfa23a3a603",
+					"icon": "folder",
+					"label": "Folder note",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "Folder/Folder note.md",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "file"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "0609ae5c-2c89-4eb7-8324-65713b00e624",
+					"icon": "home",
+					"label": "Home",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "Home.md",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "file"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "ac4c19f5-a489-4acb-9b9b-0ab08bf2480b",
+					"icon": "book-open",
+					"label": "Wiki",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "https://github.com/chrisgurney/obsidian-note-toolbar/wiki",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "",
+						"hasVars": false,
+						"type": "uri"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				}
+			],
+			"mobileStyles": [],
+			"position": {
+				"desktop": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"mobile": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"tablet": {
+					"allViews": {
+						"position": "props"
+					}
+				}
+			},
+			"updated": "2026-12-13T00:00:00.000Z"
+		},
+		{
+			"uuid": "3eebf0f6-3e36-4e66-8a9f-17acd1145f81",
+			"name": "Sample: Text",
+			"commandPosition": "float",
+			"customClasses": "",
+			"defaultItem": null,
+			"defaultStyles": [],
+			"hasCommand": false,
+			"items": [
+				{
+					"uuid": "568e7320-6589-47fe-946f-4abf79b50428",
+					"icon": "bold",
+					"label": "Bold",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "editor:toggle-bold",
+						"hasVars": false,
+						"type": "command"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "461f3d90-84ae-4136-b04e-313a1b81953d",
+					"icon": "italic",
+					"label": "Italic",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "editor:toggle-italics",
+						"hasVars": false,
+						"type": "command"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				},
+				{
+					"uuid": "59eed1eb-a608-4f94-b18d-9252c7fc692a",
+					"icon": "strikethrough",
+					"label": "Strikethrough",
+					"tooltip": "",
+					"hasCommand": false,
+					"inGallery": false,
+					"link": "",
+					"linkAttr": {
+						"commandCheck": false,
+						"commandId": "editor:toggle-strikethrough",
+						"hasVars": false,
+						"type": "command"
+					},
+					"visibility": {
+						"desktop": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"mobile": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"tablet": {
+							"components": [
+								"icon",
+								"label"
+							]
+						},
+						"viewMode": "all"
+					}
+				}
+			],
+			"mobileStyles": [],
+			"position": {
+				"desktop": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"mobile": {
+					"allViews": {
+						"position": "props"
+					}
+				},
+				"tablet": {
+					"allViews": {
+						"position": "props"
+					}
+				}
+			},
+			"updated": "2026-12-13T00:00:00.000Z"
+		}
+	]
+}

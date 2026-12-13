@@ -1,10 +1,10 @@
 import NoteToolbarPlugin from 'main';
-import { ButtonComponent, debounce, Menu, MenuItem, Notice, Platform, PluginSettingTab, setIcon, Setting, SettingGroup, ToggleComponent } from 'obsidian';
+import { ButtonComponent, debounce, Menu, MenuItem, Notice, Platform, PluginSettingTab, requireApiVersion, setIcon, Setting, SettingGroup, ToggleComponent } from 'obsidian';
 import { FILE_TYPE_OPTIONS, OBSIDIAN_UI_ELEMENTS, OBSIDIAN_UI_MOBILE_NAVBAR_OPTIONS, SettingType, t, VIEW_TYPE_GALLERY } from 'Settings/NoteToolbarSettings';
 import IconSuggestModal from 'Settings/UI/Modals/IconSuggestModal';
 import ToolbarSuggester from 'Settings/UI/Suggesters/ToolbarSuggester';
 import TextToolbar from 'Toolbar/TextToolbar';
-import { getElementPosition } from 'Utils/Utils';
+import { getElementPosition, isInstanceOf } from 'Utils/Utils';
 import { SETTINGS_VERSION } from 'version';
 import CopyTextModal from './Modals/CopyTextModal';
 import { importFromModal } from './Modals/ImportModal';
@@ -633,7 +633,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 	): void {
 		this.ntb.registerDomEvent(setting.infoEl, 'click', (event) => {
 			// ignore the "Learn more" link
-			if (!(event.targetNode?.instanceOf(HTMLElement) && 
+			if (!(isInstanceOf(event.targetNode, HTMLElement) && 
 				event.targetNode.matches('a.note-toolbar-setting-focussable-link'))) {
 				this.handleSettingToggle(containerSelector, section, callback);
 			}
@@ -664,7 +664,8 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 	 */
 	displayNavbarSettings(containerEl: HTMLElement): void {
 
-		if (!Platform.isPhone) return;
+		// navbar overrides have no effect in Obsidian 1.16
+		if (!Platform.isPhone || requireApiVersion('1.16.0')) return;
 
 		const collapsibleEl = createDiv('note-toolbar-setting-navbar-container');
 		collapsibleEl.setAttribute('data-active', this.isSectionOpen['navbar'].toString());

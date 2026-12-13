@@ -1,7 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { Command, FileExplorerPlugin, ItemView, MarkdownView, Notice, PaneType, TFile, TFolder, WebViewerPlugin } from "obsidian";
 import { ErrorBehavior, ItemFocusType, ItemType, LINK_OPTIONS, ScriptConfig, ScriptContext, t, ToolbarItemSettings } from "Settings/NoteToolbarSettings";
-import { getItemFallbackName, getLinkUiTarget, insertTextAtCursor, isValidUri, putFocusInMenu } from "Utils/Utils";
+import { getItemFallbackName, getLinkUiTarget, insertTextAtCursor, isInstanceOf, isValidUri, putFocusInMenu } from "Utils/Utils";
 
 /**
  * Handles interactions with toolbar items.
@@ -93,10 +93,10 @@ export default class ToolbarItemHandler {
 
         // determine where event originated from so we know where to position menus
         let eventPos;
-        if (event?.instanceOf(MouseEvent)) {
+        if (isInstanceOf(event, MouseEvent)) {
             eventPos = (event?.currentTarget as HTMLElement)?.getBoundingClientRect();
         }
-        else if (event?.instanceOf(KeyboardEvent)) {
+        else if (isInstanceOf(event, KeyboardEvent)) {
             eventPos = activeDocument.activeElement?.getBoundingClientRect();
         }
         if (eventPos) {

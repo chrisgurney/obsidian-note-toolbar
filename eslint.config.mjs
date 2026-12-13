@@ -7,7 +7,7 @@ import { deprecate } from "node:util";
 
 export default defineConfig([
 
-  { ignores: ['build/**', 'docs/**', '*.mjs', '**/main.js', 'tests/**', 'vitest.config.mts'] },
+  { ignores: ['build/**', 'coverage/**', 'docs/**', '*.mjs', '**/main.js', 'tests/**', 'vitest.config.mts'] },
 
   ...obsidianmd.configs.recommended,
   {
