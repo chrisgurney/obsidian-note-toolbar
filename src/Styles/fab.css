@@ -46,7 +46,7 @@
         right: var(--cg-nt-fab-pos-x-desktop);
     }
     .is-mobile & {
-        bottom: var(--cg-nt-fab-pos-y-mobile);
+        bottom: var(--ntb-fab-pos-y-mobile, var(--cg-nt-fab-pos-y-mobile));
         left: var(--cg-nt-fab-pos-x-mobile);
         right: unset;
         &[data-tbar-position="fabr"] {
