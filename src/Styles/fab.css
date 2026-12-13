@@ -72,6 +72,10 @@
     & .cg-note-toolbar-container[data-tbar-position*="fab"] {
         transition: margin-bottom 0.3s ease-in-out, opacity 0.3s ease-in-out, transform 0.3s ease-out;
     }
+    /* keep the floating button above the native bottom navigation */
+    &.has-native-chrome {
+        --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 8px);
+    }
     &.is-hidden-nav {
         & .cg-note-toolbar-container[data-tbar-position*="fab"] {
             transition: margin-bottom 0.3s ease-in-out, opacity 0.2s ease-in-out, transform 0.3s ease-out;
