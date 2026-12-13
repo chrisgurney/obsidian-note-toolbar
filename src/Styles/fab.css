@@ -46,7 +46,7 @@
         right: var(--cg-nt-fab-pos-x-desktop);
     }
     .is-mobile & {
-        bottom: var(--cg-nt-fab-pos-y-mobile);
+        bottom: var(--ntb-fab-pos-y-mobile, var(--cg-nt-fab-pos-y-mobile));
         left: var(--cg-nt-fab-pos-x-mobile);
         right: unset;
         &[data-tbar-position="fabr"] {
@@ -71,6 +71,10 @@
     /* use animations consistent with Navbar */
     & .cg-note-toolbar-container[data-tbar-position*="fab"] {
         transition: margin-bottom 0.3s ease-in-out, opacity 0.3s ease-in-out, transform 0.3s ease-out;
+    }
+    /* keep the floating button above the native bottom navigation */
+    &.has-native-chrome {
+        --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 8px);
     }
     &.is-hidden-nav {
         & .cg-note-toolbar-container[data-tbar-position*="fab"] {
