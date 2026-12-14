@@ -1572,18 +1572,18 @@ export default class ToolbarRenderer {
 		const offset = parseFloat(cssOffset) || 8;
 
 		// orientation default + override
-		// on Android, default to below the selection because the system toolbar is above the selection
-		const defaultOrientation = Platform.isAndroidApp ? 'below' : 'above';
+		// on Android and iOS, default below because the system toolbar is above the selection
+		const defaultOrientation = (Platform.isAndroidApp || Platform.isIosApp) ? 'below' : 'above';
 		const cssOrientation = getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-orientation').trim().toLowerCase();
 		let orientation: 'above' | 'below' = defaultOrientation;
 		if (cssOrientation === 'above' || cssOrientation === 'below') {
 			orientation = cssOrientation;
 		}
 
-		// clear Chromium's touch selection menu and the selection handles
-		const isDesktopTouch = Platform.isDesktopApp && this.ntb.listeners.doc.lastPointerType === 'touch';
-		const offsetAbove = isDesktopTouch ? offset + 56 : offset;
-		const offsetBelow = isDesktopTouch ? offset + 24 : offset;
+		// clear the native touch selection menu and the selection handles
+		const isTouchWithNativeMenu = (Platform.isDesktopApp || Platform.isIosApp) && this.ntb.listeners.doc.lastPointerType === 'touch';
+		const offsetAbove = isTouchWithNativeMenu ? offset + 56 : offset;
+		const offsetBelow = isTouchWithNativeMenu ? offset + 24 : offset;
 
 		let top: number;
 		if (orientation === 'below') {
