@@ -203,7 +203,7 @@ export default class ContextMenu {
 					{ types: [PositionType.TabBar], title: t('setting.position.option-addressbar'), icon: 'panel-top-close' },
 					{ types: [PositionType.Props], title: t('setting.position.option-below-addressbar'), icon: 'panel-top-open' },
 					{ types: [PositionType.Bottom], title: t('setting.position.option-bottom'), icon: 'arrow-down-to-line' }
-				];
+				].filter(option => !(Platform.isPhone && activeDocument.body.classList.contains('has-native-chrome') && option.types.includes(PositionType.TabBar)));
 				if (currentPosition) {
 					WEB_VIEWER_POSITIONS
 						.filter(option => !option.types.includes(currentPosition))
@@ -358,7 +358,8 @@ export default class ContextMenu {
 			defaultPositions.push({ type: PositionType.Top, title: t('setting.position.option-top'), icon: 'arrow-up-to-line' });
 			// should not be able to set position to tab bar, if view header is hidden
 			const isViewHeaderHidden = this.ntb.settings.obsidianUiVisibility['view-header'] === false;
-			if (!isViewHeaderHidden) {
+			const hasNativeChrome = activeDocument.body.classList.contains('has-native-chrome');
+			if (!isViewHeaderHidden && !hasNativeChrome) {
 				defaultPositions.push({ type: PositionType.TabBar, title: t('setting.position.option-tabbar'), icon: 'panel-top' });
 			}
 		}
