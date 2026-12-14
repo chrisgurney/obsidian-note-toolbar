@@ -1460,6 +1460,13 @@ export default class ToolbarRenderer {
 
 		if (!Platform.isPhone) return;
 
+		// navbar overrides don't apply under the native interface
+		if (this.ntb.utils.hasNativeChrome()) {
+			activeDocument.body.toggleClass('ntb-remove-view-header', false);
+			activeDocument.body.toggleClass('ntb-remove-nav', false);
+			return;
+		}
+
 		//
 		// top navigation bar (view header)
 		//
