@@ -144,7 +144,7 @@ export default class ToolbarRenderer {
 			else { position = toolbar.position.desktop?.allViews?.position ?? PositionType.Props; }
 
 		// the native top bar replaces the view actions the tab bar position renders into
-		if (Platform.isPhone && position === PositionType.TabBar && activeDocument.body.classList.contains('has-native-chrome')) {
+		if (Platform.isPhone && position === PositionType.TabBar && this.ntb.utils.hasNativeChrome()) {
 			position = PositionType.Top;
 		}
 

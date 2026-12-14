@@ -6,9 +6,17 @@ import { ScriptArgsParser } from "./ScriptArgsParser";
 
 export default class PluginUtils {
 
+	private nativeChromeSeen = false;
+
 	constructor(
 		private ntb: NoteToolbarPlugin
 	) {}
+
+	/** True once the native chrome has been seen this session. */
+	hasNativeChrome(): boolean {
+		this.nativeChromeSeen ||= activeDocument.body.classList.contains('has-native-chrome');
+		return this.nativeChromeSeen;
+	}
 
 	/**
 	 * Item visibility: Returns the values of the toggles to show in the UI based on the platform value provided;
