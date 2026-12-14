@@ -1580,19 +1580,24 @@ export default class ToolbarRenderer {
 			orientation = cssOrientation;
 		}
 
+		// clear Chromium's touch selection menu and the selection handles
+		const isDesktopTouch = Platform.isDesktopApp && this.ntb.listeners.doc.lastPointerType === 'touch';
+		const offsetAbove = isDesktopTouch ? offset + 56 : offset;
+		const offsetBelow = isDesktopTouch ? offset + 24 : offset;
+
 		let top: number;
 		if (orientation === 'below') {
-			top = position.bottom + offset;
+			top = position.bottom + offsetBelow;
 			if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
-				top = position.top - toolbarEl.offsetHeight - offset;
+				top = position.top - toolbarEl.offsetHeight - offsetAbove;
 				// if still overflows above, clamp to top
 				if (top < offset) top = offset;
 			}
 		}
 		else {
-			top = position.top - toolbarEl.offsetHeight - offset;
+			top = position.top - toolbarEl.offsetHeight - offsetAbove;
 			if (top < offset) {
-				top = position.bottom + offset;
+				top = position.bottom + offsetBelow;
 				// if still overflows below, clamp to bottom
 				if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
 					top = activeWindow.innerHeight - toolbarEl.offsetHeight - offset;
