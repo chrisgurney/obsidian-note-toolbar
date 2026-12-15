@@ -1584,27 +1584,34 @@ export default class ToolbarRenderer {
 		const offset = parseFloat(cssOffset) || 8;
 
 		// orientation default + override
-		// on Android, default to below the selection because the system toolbar is above the selection
-		const defaultOrientation = Platform.isAndroidApp ? 'below' : 'above';
+		// on Android and iOS, default below because the system toolbar is above the selection
+		const defaultOrientation = (Platform.isAndroidApp || Platform.isIosApp) ? 'below' : 'above';
 		const cssOrientation = getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-orientation').trim().toLowerCase();
 		let orientation: 'above' | 'below' = defaultOrientation;
 		if (cssOrientation === 'above' || cssOrientation === 'below') {
 			orientation = cssOrientation;
 		}
 
+		// clear the native touch selection menu and the selection handles
+		const isTouchWithNativeMenu = (Platform.isDesktopApp || Platform.isIosApp) && this.ntb.listeners.doc.lastPointerType === 'touch';
+		const touchOffsetAbove = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-above'));
+		const touchOffsetBelow = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-below'));
+		const offsetAbove = isTouchWithNativeMenu ? offset + (Number.isNaN(touchOffsetAbove) ? 56 : touchOffsetAbove) : offset;
+		const offsetBelow = isTouchWithNativeMenu ? offset + (Number.isNaN(touchOffsetBelow) ? 24 : touchOffsetBelow) : offset;
+
 		let top: number;
 		if (orientation === 'below') {
-			top = position.bottom + offset;
+			top = position.bottom + offsetBelow;
 			if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
-				top = position.top - toolbarEl.offsetHeight - offset;
+				top = position.top - toolbarEl.offsetHeight - offsetAbove;
 				// if still overflows above, clamp to top
 				if (top < offset) top = offset;
 			}
 		}
 		else {
-			top = position.top - toolbarEl.offsetHeight - offset;
+			top = position.top - toolbarEl.offsetHeight - offsetAbove;
 			if (top < offset) {
-				top = position.bottom + offset;
+				top = position.bottom + offsetBelow;
 				// if still overflows below, clamp to bottom
 				if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
 					top = activeWindow.innerHeight - toolbarEl.offsetHeight - offset;
