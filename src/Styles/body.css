@@ -33,6 +33,8 @@ body {
     --cg-nt-tbar-text-max-width-phone: calc(100vw - 32px);
     --cg-nt-tbar-text-max-width-tablet: 650px;
     --cg-nt-tbar-text-offset-y: 8px;
+    --cg-nt-tbar-text-touch-offset-above: 56px;
+    --cg-nt-tbar-text-touch-offset-below: 24px;
     --cg-nt-tbar-text-orientation: auto;
     --cg-nt-tbar-text-shadow: var(--shadow-s);
     --cg-nt-tbar-text-z-index: calc(var(--layer-slides) - 1); /* above popovers + Hover Editor plugin */
@@ -105,6 +107,7 @@ body {
      */
      &.is-phone { 
          --ntb-toolbar-height: 50px; /* default, prior to first calculation on render */
+         --ntb-fab-pos-y-mobile: var(--cg-nt-fab-pos-y-mobile);
          --ntb-tbar-bottom-mb-phone: var(--cg-nt-tbar-bottom-mb-phone);
          --ntb-tbar-top-fade-mask: linear-gradient(to bottom, rgba(0, 0, 0, var(--view-top-fade-opacity)) 0%, #000000 calc(var(--view-header-height) + 12px));
          --ntb-tbar-top-header-mt-phone: var(--ntb-toolbar-height);
@@ -126,6 +129,13 @@ body {
                  --ntb-tbar-top-header-mt-phone: var(--ntb-toolbar-height);
                  --ntb-tbar-top-spacing-md: calc(var(--view-header-height) + var(--ntb-tbar-top-spacing-pad));
              }
+         }
+         /* native top bar covers the safe area plus the view header height (#694) */
+         &.has-native-chrome {
+             --ntb-tbar-top-pt-phone: calc(var(--safe-area-inset-top) + var(--view-header-height));
+             /* the padding above already clears the bar, so no header offset below */
+             --ntb-tbar-top-header-mt-phone: 8px;
+             --ntb-tbar-top-spacing-md: var(--ntb-tbar-top-spacing-pad);
          }
          &.ntb-is-not-markdown {
              --ntb-tbar-top-spacing-md: 0px;
