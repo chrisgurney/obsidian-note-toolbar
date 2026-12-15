@@ -143,6 +143,11 @@ export default class ToolbarRenderer {
 		if (Platform.isMobile) { position = toolbar.position.mobile?.allViews?.position ?? PositionType.Props }
 			else { position = toolbar.position.desktop?.allViews?.position ?? PositionType.Props; }
 
+		// the native top bar replaces the view actions the tab bar position renders into
+		if (Platform.isPhone && position === PositionType.TabBar && this.ntb.utils.hasNativeChrome()) {
+			position = PositionType.Top;
+		}
+
 		if (Platform.isPhone) this.phoneTbarPosition = position;
 
         // if no view is provided, get the active view
@@ -1455,6 +1460,13 @@ export default class ToolbarRenderer {
 
 		if (!Platform.isPhone) return;
 
+		// navbar overrides don't apply under the native interface
+		if (this.ntb.utils.hasNativeChrome()) {
+			activeDocument.body.toggleClass('ntb-remove-view-header', false);
+			activeDocument.body.toggleClass('ntb-remove-nav', false);
+			return;
+		}
+
 		//
 		// top navigation bar (view header)
 		//
@@ -1582,8 +1594,10 @@ export default class ToolbarRenderer {
 
 		// clear Chromium's touch selection menu and the selection handles
 		const isDesktopTouch = Platform.isDesktopApp && this.ntb.listeners.doc.lastPointerType === 'touch';
-		const offsetAbove = isDesktopTouch ? offset + 56 : offset;
-		const offsetBelow = isDesktopTouch ? offset + 24 : offset;
+		const touchOffsetAbove = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-above'));
+		const touchOffsetBelow = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-below'));
+		const offsetAbove = isDesktopTouch ? offset + (Number.isNaN(touchOffsetAbove) ? 56 : touchOffsetAbove) : offset;
+		const offsetBelow = isDesktopTouch ? offset + (Number.isNaN(touchOffsetBelow) ? 24 : touchOffsetBelow) : offset;
 
 		let top: number;
 		if (orientation === 'below') {
