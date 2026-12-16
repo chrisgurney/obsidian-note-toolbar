@@ -75,10 +75,19 @@
     /* align the floating button above the native plus button, same size */
     &.has-native-chrome {
         --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 12px);
-        --ntb-fab-pos-x-mobile: var(--size-4-7);
+        /* Material FAB size and margin, as on Android */
+        --ntb-fab-pos-x-mobile: 16px;
         & button.cg-note-toolbar-fab {
-            inline-size: 48px;
-            block-size: 48px;
+            inline-size: 56px;
+            block-size: 56px;
+        }
+        /* iOS native controls measure 48px at a 28px inset */
+        &.is-ios {
+            --ntb-fab-pos-x-mobile: var(--size-4-7);
+            & button.cg-note-toolbar-fab {
+                inline-size: 48px;
+                block-size: 48px;
+            }
         }
     }
     &.is-hidden-nav {
