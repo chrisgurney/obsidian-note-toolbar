@@ -464,6 +464,7 @@
         "option-unhide-all": "Unhide all actions"
       },
       "description": "Override Obsidian's phone navigation bars.",
+      "description-native": "These overrides don't apply while Obsidian's native interface is on. Turn it off to change them.",
       "name": "Navigation bars",
       "top": {
         "description": "Hides Obsidian's top phone navigation bar.",
