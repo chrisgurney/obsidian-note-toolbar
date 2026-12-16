@@ -42,8 +42,8 @@ export class TextToolbarClass implements PluginValue {
             return;
         };
         
-        // don't show toolbar until mouse selection is complete
-        if (this.ntb.listeners.doc.isPointerDown) {
+        // don't show toolbar until selection is complete, except touch long-press
+        if (this.ntb.listeners.doc.isPointerDown && this.ntb.listeners.doc.lastPointerType !== 'touch') {
             // fix: in source mode the mouse up event doesn't seem to fire after selection
             const currentView = this.ntb.app.workspace.getActiveViewOfType(MarkdownView);
             const isSourceMode = currentView?.getState().source;

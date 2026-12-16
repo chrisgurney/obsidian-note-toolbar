@@ -10,6 +10,11 @@ export default class PluginUtils {
 		private ntb: NoteToolbarPlugin
 	) {}
 
+	/** True while Obsidian's native interface is active. */
+	hasNativeChrome(): boolean {
+		return activeDocument.body.classList.contains('has-native-chrome');
+	}
+
 	/**
 	 * Item visibility: Returns the values of the toggles to show in the UI based on the platform value provided;
 	 * toggle values are the opposite of the Platform values.

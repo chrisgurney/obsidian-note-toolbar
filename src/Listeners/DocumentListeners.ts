@@ -9,6 +9,8 @@ export default class DocumentListeners {
     public isKeyboardSelection: boolean = false;
     public isPointerDown: boolean = false;
     public isPointerSelecting: boolean = false;
+    // last pointer type, for touch selection handling
+    public lastPointerType: string = '';
 
 	// for tracking current pointer position, for placing UI
 	public pointerX: number = 0;
@@ -16,6 +18,7 @@ export default class DocumentListeners {
 
     private previewSelection: Selection | null = null;
     private sidebarObserver: MutationObserver | null = null;
+    private touchSelectionTimer: number | undefined;
 
     constructor(
         private ntb: NoteToolbarPlugin
@@ -23,6 +26,8 @@ export default class DocumentListeners {
 
     public register() {
         this.ntb.registerDomEvent(activeDocument, 'contextmenu', this.onContextMenu);
+        // capture phase, before Obsidian's context menu handlers
+        this.ntb.registerDomEvent(activeDocument, 'contextmenu', this.onTouchContextMenu, { capture: true });
         this.ntb.registerDomEvent(activeDocument, 'dblclick', this.onDoubleClick);
         this.ntb.registerDomEvent(activeDocument, 'keydown', this.onKeyDown);
         this.ntb.registerDomEvent(activeDocument, 'pointercancel', this.onPointerCancel);
@@ -49,10 +54,24 @@ export default class DocumentListeners {
 
     public cleanup() {
         this.sidebarObserver?.disconnect();
+        window.clearTimeout(this.touchSelectionTimer);
     }
 
     onContextMenu = () => {
         this.isContextOpening = true;
+    }
+
+    // suppress Obsidian's context menu for touch text selections
+    onTouchContextMenu = (event: MouseEvent) => {
+        if (this.lastPointerType !== 'touch' || !this.ntb.settings.textToolbar) return;
+        this.updatePreviewSelection();
+        const selection = activeDocument.getSelection();
+        const target = event.target as HTMLElement | null;
+        const hasEditorSelection = !!(selection && !selection.isCollapsed && target?.closest?.('.cm-editor'));
+        if (this.previewSelection || hasEditorSelection) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
     }
 
     onDoubleClick = () => {
@@ -63,6 +82,7 @@ export default class DocumentListeners {
     }
 
     onKeyDown = (event: KeyboardEvent) => {
+        this.lastPointerType = '';
         this.isKeyboardSelection = true;
         this.isPointerSelecting = false;
         this.isPointerDown = false;
@@ -83,6 +103,7 @@ export default class DocumentListeners {
             const isToolbar = (target.closest('.cg-note-toolbar-container') !== null);
             if (isToolbar) event.stopPropagation();
         }
+        this.lastPointerType = event.pointerType;
         this.isKeyboardSelection = false;
         this.isPointerDown = true;
         // TODO? dismiss floating toolbar if click is not inside a floating toolbar? (or its menus, etc?)
@@ -111,6 +132,7 @@ export default class DocumentListeners {
     onPointerUp = () => {
         // this.ntb.debug('onPointerUp');
         this.isPointerDown = false;
+        this.scheduleTouchTextToolbar();
         if (this.ntb.settings.textToolbar && this.previewSelection) {
             // timeout is because selectionchange event is asynchronous and might not fire before mouseup
             if (this.isPointerSelecting) window.setTimeout(() => void this.renderPreviewTextToolbar(), 10);
@@ -124,6 +146,17 @@ export default class DocumentListeners {
     onSelectionChange = () => {
         // this.ntb.debug('onSelectionChange', event);
         this.updatePreviewSelection();
+        this.scheduleTouchTextToolbar();
+    }
+
+    // show the text toolbar once a touch selection settles
+    private scheduleTouchTextToolbar() {
+        if (this.lastPointerType !== 'touch' || !this.ntb.settings.textToolbar) return;
+        window.clearTimeout(this.touchSelectionTimer);
+        this.touchSelectionTimer = window.setTimeout(() => {
+            this.updatePreviewSelection();
+            if (this.previewSelection && !this.isPointerDown) void this.renderPreviewTextToolbar();
+        }, 300);
     }
 
     /**

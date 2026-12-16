@@ -37,6 +37,12 @@ export default class SettingsUIUtils {
 		setTooltip(closeButton, t('setting.help.button-close'));
 		closeButton.addClasses(['clickable-icon', 'view-action']);
 		this.ntb.registerDomEvent(closeButton, 'click', () => view.leaf?.detach());
+		// the native top bar replaces the view actions the button usually sits in
+		if (this.ntb.utils.hasNativeChrome()) {
+			closeButton.addClass('note-toolbar-view-close');
+			view.contentEl.insertAdjacentElement('afterbegin', closeButton);
+			return;
+		}
 		const viewEl = view.leaf?.containerEl as HTMLElement | null;
 		const viewActionsEl = viewEl?.querySelector('.view-actions') as HTMLElement;
 		viewActionsEl?.insertAdjacentElement('afterbegin', closeButton);

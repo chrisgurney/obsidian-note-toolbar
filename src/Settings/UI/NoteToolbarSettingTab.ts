@@ -666,13 +666,23 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 
 		if (!Platform.isPhone) return;
 
+		// navbar overrides have no effect with the native interface on
+		const hasNativeChrome = activeDocument.body.classList.contains('has-native-chrome');
+
 		const collapsibleEl = createDiv('note-toolbar-setting-navbar-container');
-		collapsibleEl.setAttribute('data-active', this.isSectionOpen['navbar'].toString());
+		collapsibleEl.setAttribute('data-active', (!hasNativeChrome && this.isSectionOpen['navbar']).toString());
 
 		const navbarSetting = new Setting(collapsibleEl)
 			.setHeading()
 			.setName(t('setting.display-navbar.name'))
-			.setDesc(learnMoreFr(t('setting.display-navbar.description'), 'Navigation-bars'));
+			.setDesc(hasNativeChrome
+				? t('setting.display-navbar.description-native')
+				: learnMoreFr(t('setting.display-navbar.description'), 'Navigation-bars'));
+
+		if (hasNativeChrome) {
+			containerEl.append(collapsibleEl);
+			return;
+		}
 
 		this.renderSettingToggle(navbarSetting, '.note-toolbar-setting-navbar-container', 'navbar');
 
