@@ -1,10 +1,10 @@
 import NoteToolbarPlugin from 'main';
 import { ButtonComponent, debounce, Menu, MenuItem, Notice, Platform, PluginSettingTab, setIcon, Setting, SettingGroup, ToggleComponent } from 'obsidian';
-import { FILE_TYPE_OPTIONS, OBSIDIAN_UI_ELEMENTS, OBSIDIAN_UI_MOBILE_NAVBAR_OPTIONS, SettingType, t, VIEW_TYPE_GALLERY } from 'Settings/NoteToolbarSettings';
+import { FILE_TYPE_OPTIONS, OBSIDIAN_UI_ELEMENTS, OBSIDIAN_UI_MOBILE_NAVBAR_OPTIONS, SettingType, t, ToolbarSettings, VIEW_TYPE_GALLERY } from 'Settings/NoteToolbarSettings';
 import IconSuggestModal from 'Settings/UI/Modals/IconSuggestModal';
 import ToolbarSuggester from 'Settings/UI/Suggesters/ToolbarSuggester';
 import TextToolbar from 'Toolbar/TextToolbar';
-import { getElementPosition, isInstanceOf } from 'Utils/Utils';
+import { getElementPosition, groupToolbarsByCategory, isInstanceOf } from 'Utils/Utils';
 import { SETTINGS_VERSION } from 'version';
 import CopyTextModal from './Modals/CopyTextModal';
 import { importFromModal } from './Modals/ImportModal';
@@ -29,6 +29,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 		'displayRules': true,
 		'itemList': true,
 	}
+	private isCategoryOpen: Record<string, boolean> = {};
 
 	// private ruleUi: RuleUi;
 
@@ -276,108 +277,52 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 
 		}
 		else {
-			toolbarListDiv.addClass("note-toolbar-setting-toolbar-list");
+			toolbarListDiv.addClass("note-toolbar-setting-toolbar-list-container");
 			toolbarListDiv.toggleClass('note-toolbar-setting-toolbar-list-empty', false);
-			this.ntb.settings.toolbars.forEach(
-				(toolbar) => {
-					
-					const toolbarNameFr = new DocumentFragment();
-					this.ntb.settingsUtils.renderToolbarName(toolbar, toolbarNameFr, true, true);
+			groupToolbarsByCategory(this.ntb.settings.toolbars).forEach((group) => {
 
-					const toolbarListItemSetting = new Setting(toolbarListDiv)
-						.setName(toolbarNameFr)
-						.addButton((button: ButtonComponent) => {
-							button
-								.setIcon('more-horizontal')
-								.setTooltip(t('setting.toolbars.button-more-tooltip'))
-								.onClick(() => {
-									const menu = new Menu();
-									menu.addItem((menuItem: MenuItem) => {
-										menuItem
-											.setTitle(t('setting.toolbars.button-duplicate-tbar-tooltip'))
-											.setIcon('copy-plus')
-											.onClick(() => {
-												void this.ntb.settingsManager.duplicateToolbar(toolbar).then((newToolbarUuid) => {
-													this.render(`.note-toolbar-setting-toolbar-list > div[data-tbar-uuid="${newToolbarUuid}"] > .setting-item-control > .mod-cta`);
-												});
-											});
-									});
-									if (toolbar.items.length > 0) {
-										menu.addSeparator();
-										menu.addItem((menuItem: MenuItem) => {
-											menuItem
-												.setTitle(t('export.menu-copy-share'))
-												.setIcon('share')
-												.onClick(async () => {
-													const shareUri = await this.ntb.protocolManager.getShareUri(toolbar);
-													const shareModal = new ShareModal(this.ntb, shareUri, toolbar);
-													shareModal.open();
-												});
-										});
-									}
-									menu.addSeparator();
-									menu.addItem((menuItem: MenuItem) => {
-										menuItem
-											.setTitle(t('setting.toolbars.menu-copy-id'))
-											.setIcon('code')
-											.onClick(() => {
-												const copyTextModal = new CopyTextModal( this.ntb, toolbar.uuid,
-													t('setting.toolbars.menu-copy-id-title'),
-													learnMoreFr(t('setting.toolbars.menu-copy-id-description'), 'Developer-IDs'));
-												copyTextModal.open();
-											});
-									});
-									menu.addSeparator();
-									menu.addItem((menuItem: MenuItem) => {
-										menuItem
-											.setTitle(t('setting.delete-toolbar.button-delete'))
-											.setIcon('minus-circle')
-											.onClick(async () => {
-												await this.ntb.settingsUtils.confirmDeleteToolbar(toolbar, () => this.render());
-											})
-											.setWarning(true);
-									});									
-									menu.showAtPosition(getElementPosition(button.buttonEl));
-								});
-							// used to distinguish buttons for keyboard navigation
-							button.buttonEl.addClass('ntb-tbar-more');
-						})
-						.addButton((button: ButtonComponent) => {
-							button
-								.setTooltip(t('setting.toolbars.button-edit-tbar-tooltip'))
-								.setButtonText(t('setting.toolbars.button-edit-tbar'))
-								.onClick(() => {
-									this.ntb.settingsManager.openToolbarSettings(toolbar, this);
-								});
-							// used to distinguish buttons for keyboard navigation
-							button.buttonEl.addClass('ntb-tbar-edit');
-						});
+				const categoryEl = toolbarListDiv.createDiv();
+				categoryEl.addClass('note-toolbar-setting-toolbar-category');
+				const categoryKey = group.category?.toLowerCase() ?? '';
+				categoryEl.setAttribute('data-tbar-category', categoryKey);
+				const isOpen = this.isCategoryOpen[categoryKey] !== false;
+				categoryEl.setAttribute('data-active', isOpen.toString());
 
-					// for performance, render previews after a slight delay
-					window.requestAnimationFrame(() => {
-						toolbarListItemSetting.descEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, this.ntb.settingsManager));
-					});
-
-					if (toolbar.description) toolbarListItemSetting.settingEl.setAttr('data-tbar-desc', toolbar.description);
-
-					toolbarListItemSetting.settingEl.setAttribute('data-tbar-uuid', toolbar.uuid);
-					if (!toolbar.name) toolbarListItemSetting.nameEl.addClass('mod-warning');
-			
-					this.ntb.registerDomEvent(
-						toolbarListItemSetting.settingEl, 'keydown', (e: KeyboardEvent) => {
-							switch (e.key) {
-								case "d": {
-									const modifierPressed = (Platform.isWin || Platform.isLinux) ? e?.ctrlKey : e?.metaKey;
-									if (modifierPressed) {
-										void this.ntb.settingsManager.duplicateToolbar(toolbar).then((newToolbarUuid) => {
-											this.render(`.note-toolbar-setting-toolbar-list > div[data-tbar-uuid="${newToolbarUuid}"] > .setting-item-control > .mod-cta`);
-										});
-									}
-								}
-							}
+				if (group.category) {
+					const headingEl = categoryEl.createDiv();
+					headingEl.addClass('note-toolbar-setting-toolbar-category-heading');
+					headingEl.setAttribute('role', 'button');
+					headingEl.setAttribute('tabindex', '0');
+					headingEl.setAttribute('aria-expanded', isOpen.toString());
+					headingEl.createSpan({ text: group.category, cls: 'note-toolbar-setting-toolbar-category-name' });
+					headingEl.createSpan({ text: group.toolbars.length.toString(), cls: 'note-toolbar-setting-toolbar-category-count' });
+					const chevronEl = headingEl.createSpan({ cls: 'note-toolbar-setting-toolbar-category-chevron' });
+					setIcon(chevronEl, 'chevron-down');
+					const toggleCategory = () => {
+						const nowOpen = this.isCategoryOpen[categoryKey] === false;
+						this.isCategoryOpen[categoryKey] = nowOpen;
+						categoryEl.setAttribute('data-active', nowOpen.toString());
+						headingEl.setAttribute('aria-expanded', nowOpen.toString());
+					};
+					this.ntb.registerDomEvent(headingEl, 'click', toggleCategory);
+					this.ntb.registerDomEvent(headingEl, 'keydown', (e: KeyboardEvent) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							toggleCategory();
+						}
 					});
 				}
-			);
+
+				const settingGroup = new SettingGroup(categoryEl);
+				settingGroup.addClass('note-toolbar-setting-toolbar-list');
+				group.toolbars.forEach((toolbar) => {
+					settingGroup.addSetting((setting) => {
+						this.renderToolbarListItem(setting, toolbar);
+					});
+				});
+
+			});
+
 
 			// support up/down arrow keys
 			this.ntb.registerDomEvent(
@@ -387,7 +332,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 					if (currentFocussed) {
 						const buttonSelector = `.setting-item-control > button.${currentFocussed.className}`;
 						const toolbarButtonEls = Array.from(toolbarListDiv.querySelectorAll<HTMLElement>(buttonSelector))
-							.filter((btn) => getComputedStyle(btn.closest('.setting-item')!).display !== 'none');
+							.filter((btn) => btn.offsetParent !== null);
 						const currentIndex = toolbarButtonEls.indexOf(currentFocussed);
 						switch (keyEvent.key) {
 							case 'ArrowUp':
@@ -433,6 +378,109 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 	}
 
 	/**
+	 * Renders one toolbar row in the toolbar list.
+	 */
+	renderToolbarListItem(setting: Setting, toolbar: ToolbarSettings): void {
+		
+		const toolbarNameFr = new DocumentFragment();
+		this.ntb.settingsUtils.renderToolbarName(toolbar, toolbarNameFr, true, true);
+
+		const toolbarListItemSetting = setting
+			.setName(toolbarNameFr)
+			.addButton((button: ButtonComponent) => {
+				button
+					.setIcon('more-horizontal')
+					.setTooltip(t('setting.toolbars.button-more-tooltip'))
+					.onClick(() => {
+						const menu = new Menu();
+						menu.addItem((menuItem: MenuItem) => {
+							menuItem
+								.setTitle(t('setting.toolbars.button-duplicate-tbar-tooltip'))
+								.setIcon('copy-plus')
+								.onClick(() => {
+									void this.ntb.settingsManager.duplicateToolbar(toolbar).then((newToolbarUuid) => {
+										this.render(`.note-toolbar-setting-toolbar-list div[data-tbar-uuid="${newToolbarUuid}"] > .setting-item-control > .mod-cta`);
+									});
+								});
+						});
+						if (toolbar.items.length > 0) {
+							menu.addSeparator();
+							menu.addItem((menuItem: MenuItem) => {
+								menuItem
+									.setTitle(t('export.menu-copy-share'))
+									.setIcon('share')
+									.onClick(async () => {
+										const shareUri = await this.ntb.protocolManager.getShareUri(toolbar);
+										const shareModal = new ShareModal(this.ntb, shareUri, toolbar);
+										shareModal.open();
+									});
+							});
+						}
+						menu.addSeparator();
+						menu.addItem((menuItem: MenuItem) => {
+							menuItem
+								.setTitle(t('setting.toolbars.menu-copy-id'))
+								.setIcon('code')
+								.onClick(() => {
+									const copyTextModal = new CopyTextModal( this.ntb, toolbar.uuid,
+										t('setting.toolbars.menu-copy-id-title'),
+										learnMoreFr(t('setting.toolbars.menu-copy-id-description'), 'Developer-IDs'));
+									copyTextModal.open();
+								});
+						});
+						menu.addSeparator();
+						menu.addItem((menuItem: MenuItem) => {
+							menuItem
+								.setTitle(t('setting.delete-toolbar.button-delete'))
+								.setIcon('minus-circle')
+								.onClick(async () => {
+									await this.ntb.settingsUtils.confirmDeleteToolbar(toolbar, () => this.render());
+								})
+								.setWarning(true);
+						});									
+						menu.showAtPosition(getElementPosition(button.buttonEl));
+					});
+				// used to distinguish buttons for keyboard navigation
+				button.buttonEl.addClass('ntb-tbar-more');
+			})
+			.addButton((button: ButtonComponent) => {
+				button
+					.setTooltip(t('setting.toolbars.button-edit-tbar-tooltip'))
+					.setButtonText(t('setting.toolbars.button-edit-tbar'))
+					.onClick(() => {
+						this.ntb.settingsManager.openToolbarSettings(toolbar, this);
+					});
+				// used to distinguish buttons for keyboard navigation
+				button.buttonEl.addClass('ntb-tbar-edit');
+			});
+
+		// for performance, render previews after a slight delay
+		window.requestAnimationFrame(() => {
+			toolbarListItemSetting.descEl.append(this.ntb.settingsUtils.createToolbarPreviewFr(toolbar, this.ntb.settingsManager));
+		});
+
+		if (toolbar.description) toolbarListItemSetting.settingEl.setAttr('data-tbar-desc', toolbar.description);
+		if (toolbar.category) toolbarListItemSetting.settingEl.setAttr('data-tbar-category', toolbar.category.trim().toLowerCase());
+
+		toolbarListItemSetting.settingEl.setAttribute('data-tbar-uuid', toolbar.uuid);
+		if (!toolbar.name) toolbarListItemSetting.nameEl.addClass('mod-warning');
+
+		this.ntb.registerDomEvent(
+			toolbarListItemSetting.settingEl, 'keydown', (e: KeyboardEvent) => {
+				switch (e.key) {
+					case "d": {
+						const modifierPressed = (Platform.isWin || Platform.isLinux) ? e?.ctrlKey : e?.metaKey;
+						if (modifierPressed) {
+							void this.ntb.settingsManager.duplicateToolbar(toolbar).then((newToolbarUuid) => {
+								this.render(`.note-toolbar-setting-toolbar-list div[data-tbar-uuid="${newToolbarUuid}"] > .setting-item-control > .mod-cta`);
+							});
+						}
+					}
+				}
+		});
+	}
+
+	/**
 	 * Displays the search field.
 	 * @param containerEl HTMLElement to render search field in.
 	 */
@@ -448,12 +496,15 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 						this.toggleToolbarList();
 					}
 					const query = search.toLowerCase();
-					let firstVisibleSet = false;
 					let hasMatch = false;
-					// let hasNonVisibleMatch = false;
-					this.containerEl
-						.querySelectorAll<HTMLElement>('.note-toolbar-setting-toolbar-list .setting-item')
-						.forEach((toolbarEl) => {
+					const toolbarListEl = this.containerEl.querySelector<HTMLElement>('.note-toolbar-setting-toolbar-list-container');
+					toolbarListEl?.setAttribute('data-searching', (query.length > 0).toString());
+					toolbarListEl?.querySelectorAll<HTMLElement>('.note-toolbar-setting-toolbar-category').forEach((categoryEl) => {
+						const categoryMatches = query.length > 0 &&
+							(categoryEl.getAttribute('data-tbar-category') ?? '').includes(query);
+						let categoryHasMatch = false;
+						let firstVisibleSet = false;
+						categoryEl.querySelectorAll<HTMLElement>('.setting-item').forEach((toolbarEl) => {
 							// search contents of name and item text
 							const toolbarName = toolbarEl.querySelector('.setting-item-name')?.textContent?.toLowerCase() ?? '';
 							const allItemText = [
@@ -465,39 +516,35 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 									.filter(text => text)
 									.join(' ')
 							].join(' ').toLowerCase();
-							// const allItemTooltips = Array.from(toolbarEl.querySelectorAll('.note-toolbar-setting-toolbar-list-preview-item[aria-label]'))
-							// 	.map(el => el.getAttribute('aria-label')?.trim())
-							// 	.filter(label => label)
-							// 	.join(' ')
-							// 	.toLowerCase();
 
-							const toolbarNameMatches = toolbarName.includes(query);
-							const itemTextMatches = allItemText.includes(query);
-							// const itemTooltipMatches = allItemTooltips.includes(query);
+							const matches = categoryMatches || toolbarName.includes(query) || allItemText.includes(query);
 
 							// hide non-matching results
-							if (toolbarNameMatches || itemTextMatches) toolbarEl.show()
+							if (matches) toolbarEl.show()
 								else toolbarEl.hide();
 
-							hasMatch = hasMatch || ((toolbarNameMatches || itemTextMatches) && query.length > 0);
-							// hasNonVisibleMatch = hasNonVisibleMatch || (itemTooltipMatches && query.length > 0);
+							hasMatch = hasMatch || (matches && query.length > 0);
+							categoryHasMatch = categoryHasMatch || matches;
 
-							// remove the top border on the first search result
-							if ((toolbarNameMatches || itemTextMatches) && !firstVisibleSet) {
+							// remove the top border on the first search result in the group
+							if (matches && !firstVisibleSet) {
 								toolbarEl.classList.add('note-toolbar-setting-no-border');
 								firstVisibleSet = true;
 							} else {
 								toolbarEl.classList.remove('note-toolbar-setting-no-border');
 							}
 						});
+						// hide groups with no matches, heading included
+						if (categoryHasMatch) categoryEl.show()
+							else categoryEl.hide();
+					});
 
 					// if no results, show "no results" message
-					const toolbarListEl = this.containerEl.querySelector('.note-toolbar-setting-toolbar-list') as HTMLElement;
 					toolbarListEl?.querySelector('.note-toolbar-setting-empty-message')?.remove();
 					if (!hasMatch && query.length > 0) {
-						toolbarListEl?.createDiv({ 
-							text: this.ntb.settingsUtils.emptyMessageFr(t('setting.search.label-no-results')), 
-							cls: 'note-toolbar-setting-empty-message' 
+						toolbarListEl?.createDiv({
+							text: this.ntb.settingsUtils.emptyMessageFr(t('setting.search.label-no-results')),
+							cls: 'note-toolbar-setting-empty-message'
 						});
 					}
 
@@ -522,7 +569,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 						case 'ArrowDown': {
 							const selector = '.note-toolbar-setting-toolbar-list .ntb-tbar-edit';
 							const toolbarButtonEls = Array.from(this.containerEl.querySelectorAll<HTMLElement>(selector))
-								.filter((btn) => getComputedStyle(btn.closest('.setting-item')!).display !== 'none');
+								.filter((btn) => btn.offsetParent !== null);
 							if (toolbarButtonEls.length > 0) toolbarButtonEls[0].focus();
 							e.preventDefault();
 							break;

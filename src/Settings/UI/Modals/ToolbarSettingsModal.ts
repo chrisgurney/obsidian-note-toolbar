@@ -6,9 +6,10 @@ import NoteToolbarSettingTab from 'Settings/UI/NoteToolbarSettingTab';
 import ItemListUi from '../Components/ItemListUi';
 import ToolbarItemUi from '../Components/ToolbarItemUi';
 import ToolbarStyleUi from '../Components/ToolbarStyleUi';
+import CategorySuggester from '../Suggesters/CategorySuggester';
 import ItemSuggester from '../Suggesters/ItemSuggester';
 import { fixToggleTab, getDisclaimersFr, iconTextFr, learnMoreFr, removeFieldError } from "../Utils/SettingsUIUtils";
-import { isInstanceOf } from 'Utils/Utils';
+import { getToolbarCategories, isInstanceOf, normalizeToolbarCategory } from 'Utils/Utils';
 import IconSuggestModal from './IconSuggestModal';
 
 export const enum SettingsAttr {
@@ -321,6 +322,23 @@ export default class ToolbarSettingsModal extends Modal {
 						this.toolbar.updated = new Date().toISOString();
 						await this.ntb.settingsManager.save();
 					}, 750)));
+		});
+
+		// toolbar category
+		iconDescriptionGroup.addSetting((categorySetting) => {
+			categorySetting
+				.setName(t('setting.category.name'))
+				.setDesc(t('setting.category.description'))
+				.addText(cb => {
+					cb.setValue(this.toolbar.category ?? '')
+						.onChange(debounce(async (value) => {
+							this.toolbar.category = normalizeToolbarCategory(
+								value, getToolbarCategories(this.ntb.settings.toolbars));
+							this.toolbar.updated = new Date().toISOString();
+							await this.ntb.settingsManager.save();
+						}, 750));
+					new CategorySuggester(this.ntb, cb.inputEl);
+				});
 		});
 
 	}
