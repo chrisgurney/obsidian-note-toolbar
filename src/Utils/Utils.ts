@@ -6,16 +6,13 @@ import { ScriptArgsParser } from "./ScriptArgsParser";
 
 export default class PluginUtils {
 
-	private nativeChromeSeen = false;
-
 	constructor(
 		private ntb: NoteToolbarPlugin
 	) {}
 
-	/** True once the native chrome has been seen this session. */
+	/** True while Obsidian's native interface is active. */
 	hasNativeChrome(): boolean {
-		this.nativeChromeSeen ||= activeDocument.body.classList.contains('has-native-chrome');
-		return this.nativeChromeSeen;
+		return activeDocument.body.classList.contains('has-native-chrome');
 	}
 
 	/**

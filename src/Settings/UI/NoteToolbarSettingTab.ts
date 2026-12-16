@@ -1,5 +1,5 @@
 import NoteToolbarPlugin from 'main';
-import { ButtonComponent, debounce, Menu, MenuItem, Notice, Platform, PluginSettingTab, requireApiVersion, setIcon, Setting, SettingGroup, ToggleComponent } from 'obsidian';
+import { ButtonComponent, debounce, Menu, MenuItem, Notice, Platform, PluginSettingTab, setIcon, Setting, SettingGroup, ToggleComponent } from 'obsidian';
 import { FILE_TYPE_OPTIONS, OBSIDIAN_UI_ELEMENTS, OBSIDIAN_UI_MOBILE_NAVBAR_OPTIONS, SettingType, t, VIEW_TYPE_GALLERY } from 'Settings/NoteToolbarSettings';
 import IconSuggestModal from 'Settings/UI/Modals/IconSuggestModal';
 import ToolbarSuggester from 'Settings/UI/Suggesters/ToolbarSuggester';
@@ -664,11 +664,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 	 */
 	displayNavbarSettings(containerEl: HTMLElement): void {
 
-		// navbar overrides have no effect in Obsidian 1.16
-		if (!Platform.isPhone || requireApiVersion('1.16.0')) return;
-
-		// navbar overrides have no effect with the native interface on
-		const hasNativeChrome = activeDocument.body.classList.contains('has-native-chrome');
+		if (!Platform.isPhone) return;
 
 		// navbar overrides have no effect with the native interface on
 		const hasNativeChrome = activeDocument.body.classList.contains('has-native-chrome');
