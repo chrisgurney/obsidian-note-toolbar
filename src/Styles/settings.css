@@ -270,6 +270,7 @@
 
     & .note-toolbar-setting-items-container .note-toolbar-setting-toolbar-category[data-active="false"] {
         display: block;
+        margin-bottom: 1em;
         & .note-toolbar-setting-toolbar-list {
             display: none;
         }
@@ -278,8 +279,11 @@
         }
     }
 
-    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category[data-active="false"] .note-toolbar-setting-toolbar-list {
-        display: block;
+    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category[data-active="false"] {
+        margin-bottom: 0;
+        & .note-toolbar-setting-toolbar-list {
+            display: block;
+        }
     }
 
     & .note-toolbar-setting-bottom-spacing {
