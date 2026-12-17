@@ -370,6 +370,10 @@
     "button-reveal-file-tooltip": "Show file in navigator",
     "button-whats-new": "What's\u00A0new?",
     "button-whats-new-tooltip": "Open a note about what's new",
+    "category": {
+      "description": "Group this toolbar under a category in settings.",
+      "name": "Category"
+    },
     "command-suggest-modal": {
       "instruction-dismiss": "to dismiss",
       "instruction-navigate": "to navigate",

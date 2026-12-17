@@ -239,6 +239,49 @@
         }
     } 
 
+    & .note-toolbar-setting-toolbar-category-heading {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        font-size: var(--font-ui-small);
+        gap: var(--size-4-2);
+        padding: var(--size-4-2) var(--size-4-4);
+        &:focus-visible {
+            outline: solid 2px var(--background-modifier-border-focus);
+        }
+        & .note-toolbar-setting-toolbar-category-name {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        & .note-toolbar-setting-toolbar-category-count {
+            color: var(--text-faint);
+        }
+        & .note-toolbar-setting-toolbar-category-chevron {
+            color: var(--text-faint);
+            display: flex;
+            & svg {
+                height: var(--icon-xs);
+                transition: 0.1s;
+                width: var(--icon-xs);
+            }
+        }
+    }
+
+    & .note-toolbar-setting-items-container .note-toolbar-setting-toolbar-category[data-active="false"] {
+        display: block;
+        & .note-toolbar-setting-toolbar-list {
+            display: none;
+        }
+        & .note-toolbar-setting-toolbar-category-chevron svg {
+            transform: rotate(-90deg);
+        }
+    }
+
+    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category[data-active="false"] .note-toolbar-setting-toolbar-list {
+        display: block;
+    }
+
     & .note-toolbar-setting-bottom-spacing {
         margin-bottom: 2em;
     }
