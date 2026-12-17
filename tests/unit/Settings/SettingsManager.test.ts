@@ -23,6 +23,7 @@ function makeToolbar(overrides: Partial<ToolbarSettings> = {}): ToolbarSettings 
 	return {
 		uuid: 'a0000000-0000-4000-8000-000000000010',
 		name: 'My toolbar',
+		category: 'Projects',
 		commandPosition: PositionType.Floating,
 		customClasses: 'my-class another',
 		defaultItem: 'a0000000-0000-4000-8000-000000000002',
@@ -56,7 +57,7 @@ function makeManager(toolbars: ToolbarSettings[]): { manager: SettingsManager, t
 }
 
 describe('duplicateToolbar', () => {
-	it('copies icon, description, and custom classes, and resets identity fields', async () => {
+	it('copies category, icon, description, and custom classes, and resets identity fields', async () => {
 		const toolbar = makeToolbar();
 		const { manager, toolbars } = makeManager([toolbar]);
 
@@ -67,6 +68,7 @@ describe('duplicateToolbar', () => {
 		expect(copy?.uuid).not.toBe(toolbar.uuid);
 		expect(copy?.name).not.toBe(toolbar.name);
 		expect(copy?.name.startsWith('My toolbar ')).toBe(true);
+		expect(copy?.category).toBe('Projects');
 		expect(copy?.icon).toBe('wrench');
 		expect(copy?.description).toBe('toolbar description');
 		expect(copy?.customClasses).toBe('my-class another');
