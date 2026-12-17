@@ -83,7 +83,7 @@
         }
         /* iOS native controls measure 48px at a 28px inset */
         &.is-ios {
-            --ntb-fab-pos-x-mobile: var(--size-4-7);
+            --ntb-fab-pos-x-mobile: 28px;
             & button.cg-note-toolbar-fab {
                 inline-size: 48px;
                 block-size: 48px;
