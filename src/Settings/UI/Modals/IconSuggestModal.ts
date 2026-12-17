@@ -25,8 +25,7 @@ export default class IconSuggestModal extends FuzzySuggestModal<IconName> {
         if (this.showNoIconOption) {
             items.push(t('setting.icon-suggester.option-no-icon'));
         }
-        items.push(...getIconIds());
-        return items;
+        return items.concat(getIconIds());
     }
 
     getItemText(icon: string): string {
