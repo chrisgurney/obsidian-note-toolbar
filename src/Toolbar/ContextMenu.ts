@@ -336,7 +336,9 @@ export default class ContextMenu {
 				.setTitle(t('toolbar.menu-toolbar-settings'))
 				.setIcon('gear')
 				.onClick(() => {
-					this.ntb.commands.openSettings();
+					// open after the menu hides, so the sheet does not jump
+					contextMenu.onHide(() => this.ntb.commands.openSettings());
+					contextMenu.hide();
 				});
 			});
 
