@@ -2,11 +2,17 @@
  * Help
  */
 
+/* close button below the native top bar, matching its controls */
 .note-toolbar-view-close {
     position: absolute;
-    top: var(--size-4-2);
-    inset-inline-end: var(--size-4-2);
+    top: calc(var(--safe-area-inset-top) + var(--view-header-height) + var(--size-4-2));
+    inset-inline-end: var(--size-4-4);
     z-index: 1;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 50%;
+    background-color: var(--ntb-liquid-glass-background);
+    backdrop-filter: var(--raised-blur);
 }
 
 .note-toolbar-gallery-add-toolbar {
