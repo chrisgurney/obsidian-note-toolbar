@@ -136,6 +136,8 @@ body {
              /* the padding above already clears the bar, so no header offset below */
              --ntb-tbar-top-header-mt-phone: 8px;
              --ntb-tbar-top-spacing-md: var(--ntb-tbar-top-spacing-pad);
+             /* align with the native chrome inset */
+             --ntb-tbar-top-padding-x-mobile: var(--size-4-4);
          }
          &.ntb-is-not-markdown {
              --ntb-tbar-top-spacing-md: 0px;
