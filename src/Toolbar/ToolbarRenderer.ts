@@ -294,6 +294,11 @@ export default class ToolbarRenderer {
                 // FIXME: add to modal header, but this is causing duplicate toolbars
                 // if (modalEl) viewHeader = modalEl.querySelector('.modal-header') as HTMLElement;
                 if (viewHeader) {
+					// sidebar transitions can detach and reattach the old toolbar; drop duplicates
+					if (Platform.isPhone) {
+						activeDocument.querySelectorAll(`.cg-note-toolbar-container[id="${toolbar.uuid}"]`)
+							.forEach(el => { if (el !== embedBlock) el.remove(); });
+					}
 					viewHeader.insertAdjacentElement(Platform.isPhone ? 'beforebegin' : 'afterend', embedBlock);
 				}
 				else this.ntb.debug("> renderToolbar: Unable to find .view-header to insert toolbar");
