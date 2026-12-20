@@ -224,7 +224,7 @@ export default class CommandManager {
      */
     async createToolbar(): Promise<void> {
         const newToolbar = await this.ntb.settingsManager.newToolbar();
-        this.ntb.settingsManager.openToolbarSettings(newToolbar, null, true);
+        this.ntb.settingsManager.openToolbarSettings(newToolbar, null, true, true);
     }
 
     /**

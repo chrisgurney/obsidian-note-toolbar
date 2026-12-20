@@ -343,13 +343,15 @@ export default class SettingsManager {
 	 * @param toolbar ToolbarSettings to open
 	 * @param parent provide the NoteToolbarSettingTab if coming from settings UI; null if coming from editor 
 	 * @param isFromCommand if using command to create toolbar, set `true` to prompt user to set note property; default is `false`
+	 * @param isNew if the toolbar was just created, set `true` to start with the identity fields expanded; default is `false`
 	 */
     public openToolbarSettings(
 		toolbar: ToolbarSettings, 
 		parent: NoteToolbarSettingTab | null | undefined = null, 
-		isFromCommand = false
+		isFromCommand = false,
+		isNew = false
 	) {
-        const modal = new ToolbarSettingsModal(this.ntb.app, this.ntb, parent, toolbar, isFromCommand);
+        const modal = new ToolbarSettingsModal(this.ntb.app, this.ntb, parent, toolbar, isFromCommand, isNew);
 		modal.setTitle( toolbar.name 
 			? t('setting.title-edit-toolbar', { toolbar: toolbar.name, interpolation: { escapeValue: false } }) 
 			: t('setting.title-edit-toolbar_none'));

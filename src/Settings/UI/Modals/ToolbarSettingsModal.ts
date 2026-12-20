@@ -27,6 +27,7 @@ export default class ToolbarSettingsModal extends Modal {
 
 	private hasDesktopFabPosition: boolean = false;
 	private hasMobileFabPosition: boolean = false;
+	private identitySetting: Setting | null = null;
 
 	/**
 	 * Displays a new edit toolbar modal, for the given toolbar.
@@ -35,13 +36,15 @@ export default class ToolbarSettingsModal extends Modal {
 	 * @param parent NoteToolbarSettingTab if coming from settings UI; null if coming from editor 
 	 * @param toolbar ToolbarSettings to edit
 	 * @param isFromCommand if using command to create toolbar, set `true` to prompt user to set note property; default is `false`
+	 * @param isNew if the toolbar was just created, set `true` to start with the identity fields expanded; default is `false`
 	 */
 	constructor(
 		app: App, 
 		private ntb: NoteToolbarPlugin, 
 		private parent: NoteToolbarSettingTab | null = null, 
 		private toolbar: ToolbarSettings,
-		private isFromCommand = false
+		private isFromCommand = false,
+		private isNew = false
 	) {
 		super(app);
 		this.itemUi = new ToolbarItemUi(this.ntb, this, toolbar);
@@ -217,68 +220,77 @@ export default class ToolbarSettingsModal extends Modal {
 	 */
 	displayNameSetting(settingsDiv: HTMLElement) {
 
-		const tbarNameSetting = new Setting(settingsDiv)
-			.setName(t('setting.name.name'))
-			.setClass('note-toolbar-setting-item-tbar-name')
-			.setDesc(t('setting.name.description'))
-			.addText(cb => cb
-				.setPlaceholder(t('setting.name.placeholder'))
-				.setValue(this.toolbar.name)
-				.onChange(debounce(async (value) => {
-					// check for existing toolbar with this name
-					const existingToolbar = this.ntb.settingsManager.getToolbarByName(value);
-					removeFieldError(tbarNameSetting.controlEl, 'beforeend');
-					if (value === '') {
-						this.ntb.settingsUtils.setFieldError(this, tbarNameSetting.controlEl, 'beforeend', t('setting.name.error-name-empty'));
-					}
-					else if (existingToolbar && existingToolbar !== this.toolbar) {
-						this.ntb.settingsUtils.setFieldError(this, tbarNameSetting.controlEl, 'beforeend', t('setting.name.error-toolbar-already-exists'));
-					}
-					else {
-						this.toolbar.name = value;
-						this.toolbar.updated = new Date().toISOString();
-						this.ntb.settings.toolbars.sort((a, b) => a.name.localeCompare(b.name));
-						if (this.toolbar.hasCommand) this.ntb.commands.updateToolbarCommand(this.toolbar, false);
-						await this.ntb.settingsManager.save();
-						this.setTitle(this.toolbar.name
-							? t('setting.title-edit-toolbar', { toolbar: this.toolbar.name }) 
-							: t('setting.title-edit-toolbar_none'));
-					}
-				}, 750)));
-
 		const descIconEl = settingsDiv.createDiv();
 		descIconEl.addClass('note-toolbar-setting-item-link-advanced');
+		if (this.isNew) descIconEl.setAttribute('data-active', '');
 
-		tbarNameSetting.controlEl.addClass('note-toolbar-setting-item-control-advanced');
-		tbarNameSetting.addExtraButton((button) => {
-			button
-				.setIcon('gear')
-				.setTooltip(t('setting.item.button-advanced-tooltip'))
-				.onClick(() => {
-					descIconEl.toggleAttribute('data-active');
-				});
-			button.extraSettingsEl.tabIndex = 0;
-			this.ntb.settingsUtils.handleKeyClick(button.extraSettingsEl);     
-		});
-
-		// allow keyboard navigation down to first toolbar item
-		this.ntb.registerDomEvent(
-			tbarNameSetting.controlEl, 'keydown', (e) => {
-				switch (e.key) {
-					case 'ArrowDown': {
-						const selector = '.note-toolbar-setting-items-container .note-toolbar-setting-item-preview';
-						const itemEls = this.containerEl.querySelectorAll<HTMLElement>(selector);
-						if (itemEls.length > 0) itemEls[0].focus();
-						e.preventDefault();
-						break;
-					}
-				}
-			}
-		)
+		this.identitySetting = new Setting(settingsDiv)
+			.setClass('note-toolbar-setting-no-border')
+			.addExtraButton((button) => {
+				button
+					.setIcon('gear')
+					.setTooltip(t('setting.name.button-edit-identity-tooltip'))
+					.onClick(() => {
+						descIconEl.toggleAttribute('data-active');
+					});
+				button.extraSettingsEl.tabIndex = 0;
+				this.ntb.settingsUtils.handleKeyClick(button.extraSettingsEl);
+			});
+		// header sits above the identity fields it toggles
+		settingsDiv.insertBefore(this.identitySetting.settingEl, descIconEl);
+		this.updateIdentityHeader();
 
 		const iconDescriptionGroup = new SettingGroup(descIconEl);
 		iconDescriptionGroup.addClass('note-toolbar-setting-tbar-icon-desc-group');
-		
+
+		// toolbar name
+		iconDescriptionGroup.addSetting((nameSetting) => {
+			nameSetting
+				.setName(t('setting.name.name'))
+				.setClass('note-toolbar-setting-item-tbar-name')
+				.setDesc(t('setting.name.description'))
+				.addText(cb => cb
+					.setPlaceholder(t('setting.name.placeholder'))
+					.setValue(this.toolbar.name)
+					.onChange(debounce(async (value) => {
+						// check for existing toolbar with this name
+						const existingToolbar = this.ntb.settingsManager.getToolbarByName(value);
+						removeFieldError(nameSetting.controlEl, 'beforeend');
+						if (value === '') {
+							this.ntb.settingsUtils.setFieldError(this, nameSetting.controlEl, 'beforeend', t('setting.name.error-name-empty'));
+						}
+						else if (existingToolbar && existingToolbar !== this.toolbar) {
+							this.ntb.settingsUtils.setFieldError(this, nameSetting.controlEl, 'beforeend', t('setting.name.error-toolbar-already-exists'));
+						}
+						else {
+							this.toolbar.name = value;
+							this.toolbar.updated = new Date().toISOString();
+							this.ntb.settings.toolbars.sort((a, b) => a.name.localeCompare(b.name));
+							if (this.toolbar.hasCommand) this.ntb.commands.updateToolbarCommand(this.toolbar, false);
+							await this.ntb.settingsManager.save();
+							this.setTitle(this.toolbar.name
+								? t('setting.title-edit-toolbar', { toolbar: this.toolbar.name })
+								: t('setting.title-edit-toolbar_none'));
+							this.updateIdentityHeader();
+						}
+					}, 750)));
+			nameSetting.controlEl.addClass('note-toolbar-setting-item-control-advanced');
+			// allow keyboard navigation down to first toolbar item
+			this.ntb.registerDomEvent(
+				nameSetting.controlEl, 'keydown', (e) => {
+					switch (e.key) {
+						case 'ArrowDown': {
+							const selector = '.note-toolbar-setting-items-container .note-toolbar-setting-item-preview';
+							const itemEls = this.containerEl.querySelectorAll<HTMLElement>(selector);
+							if (itemEls.length > 0) itemEls[0].focus();
+							e.preventDefault();
+							break;
+						}
+					}
+				}
+			);
+		});
+
 		// toolbar icon
 		iconDescriptionGroup.addSetting((iconSetting) => {
 			iconSetting
@@ -300,19 +312,20 @@ export default class ToolbarSettingsModal extends Modal {
 							switch (e.key) {
 								case "Enter":
 								case " ": {
-									e.preventDefault();					
+									e.preventDefault();
 									const modal = new IconSuggestModal(
 										this.ntb, this.toolbar.icon, true, (icon) => this.updateToolbarIcon(cb.buttonEl, icon));
 									modal.open();
 								}
 							}
-						});
+						}
+					);
 				});
-		});		
+		});
 
 		// toolbar description
-		iconDescriptionGroup.addSetting((nameSetting) => {
-			nameSetting
+		iconDescriptionGroup.addSetting((descriptionSetting) => {
+			descriptionSetting
 				.setName(t('setting.description.name'))
 				.setDesc(t('setting.description.description'))
 				.addText(cb => cb
@@ -321,6 +334,7 @@ export default class ToolbarSettingsModal extends Modal {
 						this.toolbar.description = value;
 						this.toolbar.updated = new Date().toISOString();
 						await this.ntb.settingsManager.save();
+						this.updateIdentityHeader();
 					}, 750)));
 		});
 
@@ -336,6 +350,7 @@ export default class ToolbarSettingsModal extends Modal {
 								value, getToolbarCategories(this.ntb.settings.toolbars));
 							this.toolbar.updated = new Date().toISOString();
 							await this.ntb.settingsManager.save();
+							this.updateIdentityHeader();
 						}, 750));
 					new CategorySuggester(this.ntb, cb.inputEl);
 				});
@@ -343,8 +358,23 @@ export default class ToolbarSettingsModal extends Modal {
 
 	}
 
+	// identity header mirrors the name, icon, description, and category fields
+	updateIdentityHeader() {
+		if (!this.identitySetting) return;
+		const nameFr = new DocumentFragment();
+		this.ntb.settingsUtils.renderToolbarName(this.toolbar, nameFr);
+		this.identitySetting.setName(nameFr);
+		const parts: string[] = [];
+		const description = this.toolbar.description?.trim();
+		const category = this.toolbar.category?.trim();
+		if (description) parts.push(description);
+		if (category) parts.push(`${t('setting.category.name')}: ${category}`);
+		this.identitySetting.setDesc(parts.join(' \u00b7 '));
+	}
+
 	updateToolbarIcon(settingEl: HTMLElement, selectedIcon: string) {
 		this.toolbar.icon = (selectedIcon === t('setting.icon-suggester.option-no-icon') ? "" : selectedIcon);
+		this.updateIdentityHeader();
 		void this.ntb.settingsManager.save().then(() => {
 			setIcon(settingEl, selectedIcon === t('setting.icon-suggester.option-no-icon') ? 'lucide-plus-square' : selectedIcon);
 			settingEl.setAttribute('data-note-toolbar-no-icon', selectedIcon === t('setting.icon-suggester.option-no-icon') ? 'true' : 'false');

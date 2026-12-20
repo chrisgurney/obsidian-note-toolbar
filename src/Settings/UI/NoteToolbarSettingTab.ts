@@ -259,7 +259,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 						.setTooltip(t('setting.toolbars.button-new-tbar-tooltip'))
 						.onClick(async () => {
 							const newToolbar = await this.ntb.settingsManager.newToolbar();
-							this.ntb.settingsManager.openToolbarSettings(newToolbar, this);
+							this.ntb.settingsManager.openToolbarSettings(newToolbar, this, false, true);
 						})
 						.buttonEl.setText(iconTextFr('plus', t('setting.toolbars.button-new-tbar')));
 				})
@@ -295,7 +295,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 					headingEl.setAttribute('tabindex', '0');
 					headingEl.setAttribute('aria-expanded', isOpen.toString());
 					headingEl.createSpan({ text: group.category, cls: 'note-toolbar-setting-toolbar-category-name' });
-					headingEl.createSpan({ text: group.toolbars.length.toString(), cls: 'note-toolbar-setting-toolbar-category-count' });
+					headingEl.createSpan({ text: `(${group.toolbars.length})`, cls: 'note-toolbar-setting-toolbar-category-count' });
 					const chevronEl = headingEl.createSpan({ cls: 'note-toolbar-setting-toolbar-category-chevron' });
 					setIcon(chevronEl, 'chevron-down');
 					const toggleCategory = () => {
@@ -367,7 +367,7 @@ export default class NoteToolbarSettingTab extends PluginSettingTab {
 						.setCta()
 						.onClick(async () => {
 							const newToolbar = await this.ntb.settingsManager.newToolbar();
-							this.ntb.settingsManager.openToolbarSettings(newToolbar, this);
+							this.ntb.settingsManager.openToolbarSettings(newToolbar, this, false, true);
 						});
 					button.buttonEl.setText(iconTextFr('plus', t('setting.toolbars.button-new-tbar')));
 				});
