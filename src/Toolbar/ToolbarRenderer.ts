@@ -296,8 +296,8 @@ export default class ToolbarRenderer {
                 if (viewHeader) {
 					// sidebar transitions can detach and reattach the old toolbar; drop duplicates
 					if (Platform.isPhone) {
-						activeDocument.querySelectorAll(`.cg-note-toolbar-container[id="${toolbar.uuid}"]`)
-							.forEach(el => { if (el !== embedBlock) el.remove(); });
+						this.ntb.el.getAllToolbarEl(view)
+							.forEach(el => { if (el.id === toolbar.uuid && el !== embedBlock) el.remove(); });
 					}
 					viewHeader.insertAdjacentElement(Platform.isPhone ? 'beforebegin' : 'afterend', embedBlock);
 				}
