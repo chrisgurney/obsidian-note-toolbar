@@ -697,6 +697,7 @@
       "option-folder-root": "root folder only"
     },
     "name": {
+      "button-edit-identity-tooltip": "Edit name, icon, description, category",
       "description": "Give this toolbar a unique name.",
       "error-name-empty": "Toolbar name cannot be empty.",
       "error-toolbar-already-exists": "A toolbar already exists with this name.",
