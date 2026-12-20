@@ -344,51 +344,6 @@
         }
     }
 
-    & .note-toolbar-setting-tbar-identity {
-        align-items: flex-start;
-        cursor: pointer;
-        display: flex;
-        gap: var(--size-4-2);
-        justify-content: space-between;
-        padding: var(--size-4-4) var(--size-4-4) var(--size-4-2);
-        &:focus-visible {
-            border-radius: var(--input-radius);
-            box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
-            outline: none;
-        }
-        & .note-toolbar-setting-tbar-identity-info {
-            min-width: 0;
-        }
-        & .note-toolbar-setting-tbar-identity-name {
-            align-items: center;
-            display: flex;
-            font-size: var(--font-ui-medium);
-            font-weight: var(--font-semibold);
-            gap: var(--size-4-2);
-            overflow-wrap: anywhere;
-        }
-        & .note-toolbar-setting-tbar-identity-icon {
-            display: inline-flex;
-            flex-shrink: 0;
-            & svg {
-                height: var(--icon-s);
-                width: var(--icon-s);
-            }
-        }
-        & .note-toolbar-setting-tbar-identity-summary {
-            color: var(--text-muted);
-            font-size: var(--font-ui-small);
-            margin-top: var(--size-2-1);
-            overflow-wrap: anywhere;
-        }
-        & .note-toolbar-setting-tbar-identity-summary-empty {
-            display: none;
-        }
-        & .note-toolbar-setting-tbar-identity-gear {
-            flex-shrink: 0;
-        }
-    }
-
     & .setting-item.note-toolbar-setting-item-tbar-name {
         border-top: none;
         & .setting-item-control {

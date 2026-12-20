@@ -1,5 +1,5 @@
 import NoteToolbarPlugin from 'main';
-import { App, ButtonComponent, ItemView, Modal, Notice, Platform, Setting, SettingGroup, ToggleComponent, debounce, setIcon, setTooltip } from 'obsidian';
+import { App, ButtonComponent, ItemView, Modal, Notice, Platform, Setting, SettingGroup, ToggleComponent, debounce, setIcon } from 'obsidian';
 import { COMMAND_PREFIX_TBAR, POSITION_OPTIONS, PositionType, RibbonItem, SETTINGS_DISCLAIMERS, TOOLBAR_SHOW_POSITION_OPTIONS, ToolbarSettings, t } from 'Settings/NoteToolbarSettings';
 import { confirmWithModal } from 'Settings/UI/Modals/ConfirmModal';
 import NoteToolbarSettingTab from 'Settings/UI/NoteToolbarSettingTab';
@@ -27,8 +27,7 @@ export default class ToolbarSettingsModal extends Modal {
 
 	private hasDesktopFabPosition: boolean = false;
 	private hasMobileFabPosition: boolean = false;
-	private identityNameEl: HTMLElement | null = null;
-	private identitySummaryEl: HTMLElement | null = null;
+	private identitySetting: Setting | null = null;
 
 	/**
 	 * Displays a new edit toolbar modal, for the given toolbar.
@@ -221,35 +220,25 @@ export default class ToolbarSettingsModal extends Modal {
 	 */
 	displayNameSetting(settingsDiv: HTMLElement) {
 
-		const identityEl = settingsDiv.createDiv({ cls: 'note-toolbar-setting-tbar-identity' });
-		identityEl.setAttribute('role', 'button');
-		identityEl.tabIndex = 0;
-		identityEl.setAttribute('aria-expanded', this.isNew.toString());
-		identityEl.setAttribute('aria-label', t('setting.name.button-edit-identity-tooltip'));
-		setTooltip(identityEl, t('setting.name.button-edit-identity-tooltip'));
-		const identityInfoEl = identityEl.createDiv({ cls: 'note-toolbar-setting-tbar-identity-info' });
-		this.identityNameEl = identityInfoEl.createDiv({ cls: 'note-toolbar-setting-tbar-identity-name' });
-		this.identitySummaryEl = identityInfoEl.createDiv({ cls: 'note-toolbar-setting-tbar-identity-summary' });
-		const gearEl = identityEl.createSpan({ cls: 'clickable-icon note-toolbar-setting-tbar-identity-gear' });
-		gearEl.setAttribute('aria-hidden', 'true');
-		setIcon(gearEl, 'gear');
-		this.updateIdentityHeader();
-
 		const descIconEl = settingsDiv.createDiv();
 		descIconEl.addClass('note-toolbar-setting-item-link-advanced');
 		if (this.isNew) descIconEl.setAttribute('data-active', '');
 
-		const toggleIdentity = () => {
-			const expanded = descIconEl.toggleAttribute('data-active');
-			identityEl.setAttribute('aria-expanded', expanded.toString());
-		};
-		this.ntb.registerDomEvent(identityEl, 'click', toggleIdentity);
-		this.ntb.registerDomEvent(identityEl, 'keydown', (e) => {
-			if (['Enter', ' '].includes(e.key)) {
-				e.preventDefault();
-				toggleIdentity();
-			}
-		});
+		this.identitySetting = new Setting(settingsDiv)
+			.setClass('note-toolbar-setting-no-border')
+			.addExtraButton((button) => {
+				button
+					.setIcon('gear')
+					.setTooltip(t('setting.name.button-edit-identity-tooltip'))
+					.onClick(() => {
+						descIconEl.toggleAttribute('data-active');
+					});
+				button.extraSettingsEl.tabIndex = 0;
+				this.ntb.settingsUtils.handleKeyClick(button.extraSettingsEl);
+			});
+		// header sits above the identity fields it toggles
+		settingsDiv.insertBefore(this.identitySetting.settingEl, descIconEl);
+		this.updateIdentityHeader();
 
 		const iconDescriptionGroup = new SettingGroup(descIconEl);
 		iconDescriptionGroup.addClass('note-toolbar-setting-tbar-icon-desc-group');
@@ -371,20 +360,16 @@ export default class ToolbarSettingsModal extends Modal {
 
 	// identity header mirrors the name, icon, description, and category fields
 	updateIdentityHeader() {
-		if (!this.identityNameEl || !this.identitySummaryEl) return;
-		this.identityNameEl.empty();
-		if (this.toolbar.icon) {
-			const iconEl = this.identityNameEl.createSpan({ cls: 'note-toolbar-setting-tbar-identity-icon' });
-			setIcon(iconEl, this.toolbar.icon);
-		}
-		this.identityNameEl.createSpan({ text: this.toolbar.name || t('setting.toolbars.label-tbar-name-not-set') });
+		if (!this.identitySetting) return;
+		const nameFr = new DocumentFragment();
+		this.ntb.settingsUtils.renderToolbarName(this.toolbar, nameFr);
+		this.identitySetting.setName(nameFr);
 		const parts: string[] = [];
 		const description = this.toolbar.description?.trim();
 		const category = this.toolbar.category?.trim();
 		if (description) parts.push(description);
 		if (category) parts.push(`${t('setting.category.name')}: ${category}`);
-		this.identitySummaryEl.setText(parts.join(' \u00b7 '));
-		this.identitySummaryEl.toggleClass('note-toolbar-setting-tbar-identity-summary-empty', parts.length === 0);
+		this.identitySetting.setDesc(parts.join(' \u00b7 '));
 	}
 
 	updateToolbarIcon(settingEl: HTMLElement, selectedIcon: string) {
