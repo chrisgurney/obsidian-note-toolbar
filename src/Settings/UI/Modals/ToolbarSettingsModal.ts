@@ -226,6 +226,7 @@ export default class ToolbarSettingsModal extends Modal {
 
 		this.identitySetting = new Setting(settingsDiv)
 			.setClass('note-toolbar-setting-no-border')
+			.setClass('note-toolbar-setting-tbar-identity')
 			.addExtraButton((button) => {
 				button
 					.setIcon('gear')
@@ -274,7 +275,6 @@ export default class ToolbarSettingsModal extends Modal {
 							this.updateIdentityHeader();
 						}
 					}, 750)));
-			nameSetting.controlEl.addClass('note-toolbar-setting-item-control-advanced');
 			// allow keyboard navigation down to first toolbar item
 			this.ntb.registerDomEvent(
 				nameSetting.controlEl, 'keydown', (e) => {

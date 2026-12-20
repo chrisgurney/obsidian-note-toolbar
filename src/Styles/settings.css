@@ -344,17 +344,24 @@
         }
     }
 
+    & .setting-item.note-toolbar-setting-tbar-identity {
+        align-items: center;
+        flex-direction: row;
+        & .setting-item-control {
+            flex-shrink: 0;
+            margin-top: 0;
+            width: auto;
+        }
+    }
+
     & .setting-item.note-toolbar-setting-item-tbar-name {
         border-top: none;
         & .setting-item-control {
             display: flex;
             flex-wrap: wrap;
             gap: var(--size-4-2);
-            & input[type="text"] {
-                width: unset;
-            }
         }
-        & .setting-item-control .setting-error {
+        & .setting-item-control .note-toolbar-setting-field-error {
             flex-basis: 100%;
         }
     }
