@@ -107,6 +107,10 @@ export default class WorkspaceListeners {
 			if (currentView) await this.ntb.render.renderForView(currentView);
 		}
 
+		// sidebar transitions can reattach a duplicate Top toolbar after rendering
+		this.ntb.render.removeDuplicates();
+		window.setTimeout(() => this.ntb.render.removeDuplicates(), 350);
+
 		// listen to scroll events for floating toolbars
 		// (layout change is fired when switching between reading and editing modes) 
 		this.ntb.listeners.view.register();

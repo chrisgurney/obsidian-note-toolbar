@@ -1749,6 +1749,16 @@ export default class ToolbarRenderer {
 	 * TOOLBAR REMOVAL
 	 *************************************************************************/
 
+	/** Removes duplicate toolbar elements, keeping the last of each. */
+	removeDuplicates() {
+		if (!Platform.isPhone) return;
+		const seen = new Set<string>();
+		[...this.ntb.el.getAllToolbarEl()].reverse().forEach(el => {
+			if (seen.has(el.id)) el.remove();
+			else seen.add(el.id);
+		});
+	}
+
 	/**
 	 * Remove the toolbar on the active file.
 	 */
