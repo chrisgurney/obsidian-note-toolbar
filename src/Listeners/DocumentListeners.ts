@@ -45,6 +45,9 @@ export default class DocumentListeners {
                         || workspaceEl?.classList.contains('is-right-sidedock-open')
                         || false;
                     activeDocument.body.toggleClass('ntb-is-sidedock-open', isOpen);
+                    // sidebar transitions can reattach a duplicate Top toolbar
+                    this.ntb.render.removeDuplicates();
+                    window.setTimeout(() => this.ntb.render.removeDuplicates(), 350);
                 });
                 this.sidebarObserver.observe(workspaceEl, { attributes: true, attributeFilter: ['class'] });
             }
