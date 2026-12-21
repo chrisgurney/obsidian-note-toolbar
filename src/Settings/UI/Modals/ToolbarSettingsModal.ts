@@ -224,6 +224,11 @@ export default class ToolbarSettingsModal extends Modal {
 		descIconEl.addClass('note-toolbar-setting-item-link-advanced');
 		if (this.isNew) descIconEl.setAttribute('data-active', '');
 
+		const toggleIdentity = () => {
+			const expanded = descIconEl.toggleAttribute('data-active');
+			this.identitySetting?.settingEl.setAttribute('aria-expanded', expanded.toString());
+		};
+
 		this.identitySetting = new Setting(settingsDiv)
 			.setClass('note-toolbar-setting-no-border')
 			.setClass('note-toolbar-setting-tbar-identity')
@@ -232,13 +237,24 @@ export default class ToolbarSettingsModal extends Modal {
 					.setIcon('gear')
 					.setTooltip(t('setting.name.button-edit-identity-tooltip'))
 					.onClick(() => {
-						descIconEl.toggleAttribute('data-active');
+						toggleIdentity();
 					});
 				button.extraSettingsEl.tabIndex = 0;
 				this.ntb.settingsUtils.handleKeyClick(button.extraSettingsEl);
 			});
 		// header sits above the identity fields it toggles
 		settingsDiv.insertBefore(this.identitySetting.settingEl, descIconEl);
+		// tapping the name/summary toggles the identity fields
+		const identityEl = this.identitySetting.settingEl;
+		identityEl.setAttribute('aria-expanded', this.isNew.toString());
+		this.identitySetting.infoEl.tabIndex = 0;
+		this.ntb.registerDomEvent(this.identitySetting.infoEl, 'click', toggleIdentity);
+		this.ntb.registerDomEvent(this.identitySetting.infoEl, 'keydown', (e) => {
+			if (['Enter', ' '].includes(e.key)) {
+				e.preventDefault();
+				toggleIdentity();
+			}
+		});
 		this.updateIdentityHeader();
 
 		const iconDescriptionGroup = new SettingGroup(descIconEl);

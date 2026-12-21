@@ -355,14 +355,22 @@
         align-items: center;
         flex-direction: row;
         justify-content: space-between;
+        /* align with heading rows, which have no inline padding */
+        padding-inline: 0;
         & .setting-item-info {
+            cursor: pointer;
             flex-grow: 1;
         }
         & .setting-item-control {
             flex-shrink: 0;
+            justify-content: flex-end;
             margin-left: auto;
             margin-top: 0;
+            padding-inline-end: 0;
             width: auto;
+            & .extra-settings-button {
+                margin-inline-end: 0;
+            }
         }
     }
 
