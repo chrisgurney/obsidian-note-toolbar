@@ -293,6 +293,14 @@
         }
     }
 
+    /* headings are labels while searching, not toggles */
+    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category-heading {
+        cursor: default;
+        & .note-toolbar-setting-toolbar-category-chevron {
+            display: none;
+        }
+    }
+
     & .note-toolbar-setting-bottom-spacing {
         margin-bottom: 2em;
     }
@@ -357,6 +365,10 @@
         justify-content: space-between;
         /* align with heading rows, which have no inline padding */
         padding-inline: 0;
+        /* summary would push the expanded fields down as it grows */
+        &[aria-expanded="true"] .setting-item-description {
+            display: none;
+        }
         & .setting-item-info {
             cursor: pointer;
             flex-grow: 1;
