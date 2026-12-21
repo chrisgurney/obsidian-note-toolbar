@@ -39,7 +39,8 @@ export default class SettingsUIUtils {
 		this.ntb.registerDomEvent(closeButton, 'click', () => view.leaf?.detach());
 		// the native top bar replaces the view actions the button usually sits in
 		if (this.ntb.utils.hasNativeChrome()) {
-			closeButton.addClass('note-toolbar-view-close');
+			closeButton.addClasses(['note-toolbar-view-close', 'cg-note-toolbar-fab']);
+			closeButton.setAttribute('data-fab-metadata', 'glass');
 			view.contentEl.insertAdjacentElement('afterbegin', closeButton);
 			return;
 		}
