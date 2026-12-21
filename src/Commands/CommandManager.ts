@@ -259,8 +259,9 @@ export default class CommandManager {
      */
     openSettings(tabId: string = 'note-toolbar') {
         const settings = this.ntb.app.setting;
-        settings.open();
+        // select the tab first, so the sheet does not jump after presenting
         settings.openTabById(tabId);
+        settings.open();
     }
 
     /**
