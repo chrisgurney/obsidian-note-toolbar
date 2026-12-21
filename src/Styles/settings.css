@@ -237,7 +237,13 @@
                 width: unset;
             }
         }
-    } 
+    }
+
+    /* no-border row keeps no divider or bottom rounding in the list */
+    & .note-toolbar-setting-toolbar-list .setting-item.note-toolbar-setting-no-border {
+        border-top: none;
+        border-radius: var(--setting-items-radius) var(--setting-items-radius) 0 0;
+    }
 
     & .note-toolbar-setting-toolbar-category-heading {
         align-items: center;
