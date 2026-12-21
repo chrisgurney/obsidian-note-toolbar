@@ -364,12 +364,12 @@ export default class ToolbarSettingsModal extends Modal {
 		const nameFr = new DocumentFragment();
 		this.ntb.settingsUtils.renderToolbarName(this.toolbar, nameFr);
 		this.identitySetting.setName(nameFr);
-		const parts: string[] = [];
+		const descFr = new DocumentFragment();
 		const description = this.toolbar.description?.trim();
 		const category = this.toolbar.category?.trim();
-		if (description) parts.push(description);
-		if (category) parts.push(`${t('setting.category.name')}: ${category}`);
-		this.identitySetting.setDesc(parts.join(' \u00b7 '));
+		if (description) descFr.createDiv().createEl('em', { text: description });
+		if (category) descFr.createDiv({ text: `${t('setting.category.name')}: ${category}` });
+		this.identitySetting.setDesc(descFr);
 	}
 
 	updateToolbarIcon(settingEl: HTMLElement, selectedIcon: string) {
