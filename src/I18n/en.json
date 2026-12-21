@@ -371,7 +371,7 @@
     "button-whats-new": "What's\u00A0new?",
     "button-whats-new-tooltip": "Open a note about what's new",
     "category": {
-      "description": "Optional: group this toolbar under a category in settings.",
+      "description": "Group this toolbar under a category in settings. (Optional)",
       "name": "Category"
     },
     "command-suggest-modal": {
@@ -415,7 +415,7 @@
       "warning-webviewer": "⚠️ Warning: This is your Web viewer toolbar."
     },
     "description": {
-      "description": "Optional: give this toolbar a description.",
+      "description": "Give this toolbar a description. (Optional)",
       "name": "Description"
     },
     "display-contexts": {
@@ -534,7 +534,7 @@
       "notice-open-settings": "Open hotkey settings {{cta}} →"
     },
     "icon": {
-      "description": "Optional: assign an icon to this toolbar.",
+      "description": "Assign an icon to this toolbar. (Optional)",
       "name": "Icon",
       "tooltip": "Select icon (optional)"
     },
