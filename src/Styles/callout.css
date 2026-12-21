@@ -2,10 +2,11 @@
  * Callouts
  */
 
- /* hide built-in callout border on hover + edit icon */
-.cm-embed-block.cm-embed-block:not([data-is-launchpad]).cg-note-toolbar-container:hover,
-.cm-embed-block.cm-embed-block:not([data-is-launchpad])[data-is-ntb]:hover {
-    box-shadow: none; 
+ /* hide built-in callout border, corner rounding, and edit icon */
+.cm-embed-block.cm-embed-block:not([data-is-launchpad]).cg-note-toolbar-container,
+.cm-embed-block.cm-embed-block:not([data-is-launchpad])[data-is-ntb] {
+    border-radius: 0;
+    box-shadow: none;
     & .edit-block-button {
         display: none;
     }
