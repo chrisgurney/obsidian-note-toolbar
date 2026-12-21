@@ -256,6 +256,7 @@
         }
         & .note-toolbar-setting-toolbar-category-count {
             color: var(--text-faint);
+            display: none;
         }
         & .note-toolbar-setting-toolbar-category-chevron {
             color: var(--text-faint);
@@ -277,12 +278,18 @@
         & .note-toolbar-setting-toolbar-category-chevron svg {
             transform: rotate(-90deg);
         }
+        & .note-toolbar-setting-toolbar-category-count {
+            display: inline;
+        }
     }
 
     & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category[data-active="false"] {
         margin-bottom: 0;
         & .note-toolbar-setting-toolbar-list {
             display: block;
+        }
+        & .note-toolbar-setting-toolbar-category-count {
+            display: none;
         }
     }
 
@@ -347,8 +354,13 @@
     & .setting-item.note-toolbar-setting-tbar-identity {
         align-items: center;
         flex-direction: row;
+        justify-content: space-between;
+        & .setting-item-info {
+            flex-grow: 1;
+        }
         & .setting-item-control {
             flex-shrink: 0;
+            margin-left: auto;
             margin-top: 0;
             width: auto;
         }
