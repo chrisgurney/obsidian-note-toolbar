@@ -230,6 +230,7 @@ export default class ToolbarSettingsModal extends Modal {
 		};
 
 		this.identitySetting = new Setting(settingsDiv)
+			.setHeading()
 			.setClass('note-toolbar-setting-no-border')
 			.setClass('note-toolbar-setting-tbar-identity')
 			.addExtraButton((button) => {
