@@ -1,7 +1,7 @@
 {
   "name": "obsidian-note-toolbar",
-  "version": "1.36.17",
-  "releaseVersion": "1.36",
+  "version": "1.37.11",
+  "releaseVersion": "1.37",
   "settingsVersion": 20260812.1,
   "description": "Obsidian plugin that adds customizable toolbars to your notes.",
   "main": "main.js",
