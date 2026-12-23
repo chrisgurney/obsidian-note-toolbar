@@ -46,15 +46,15 @@
         right: var(--cg-nt-fab-pos-x-desktop);
     }
     .is-mobile & {
-        bottom: var(--cg-nt-fab-pos-y-mobile);
-        left: var(--cg-nt-fab-pos-x-mobile);
+        bottom: var(--ntb-fab-pos-y-mobile, var(--cg-nt-fab-pos-y-mobile));
+        left: var(--ntb-fab-pos-x-mobile, var(--cg-nt-fab-pos-x-mobile));
         right: unset;
         &[data-tbar-position="fabr"] {
             left: unset;
-            right: var(--cg-nt-fab-pos-x-mobile);
+            right: var(--ntb-fab-pos-x-mobile, var(--cg-nt-fab-pos-x-mobile));
         }
     }
-    .is-phone.mod-toolbar-open & {
+    .is-mobile.mod-toolbar-open & {
         bottom: unset;
         top: calc(100vh - var(--keyboard-height) - var(--mobile-toolbar-height) - var(--cg-nt-fab-icon-size) - var(--cg-nt-fab-padding) * 2 - 8px);
     }
@@ -71,6 +71,24 @@
     /* use animations consistent with Navbar */
     & .cg-note-toolbar-container[data-tbar-position*="fab"] {
         transition: margin-bottom 0.3s ease-in-out, opacity 0.3s ease-in-out, transform 0.3s ease-out;
+    }
+    /* align the floating button above the native plus button, same size */
+    &.has-native-chrome {
+        --ntb-fab-pos-y-mobile: calc(var(--cg-nt-fab-pos-y-mobile) + var(--navbar-height) + 12px);
+        /* Material FAB size and margin, as on Android */
+        --ntb-fab-pos-x-mobile: 16px;
+        & button.cg-note-toolbar-fab {
+            inline-size: 56px;
+            block-size: 56px;
+        }
+        /* iOS native controls measure 48px at a 28px inset */
+        &.is-ios {
+            --ntb-fab-pos-x-mobile: 28px;
+            & button.cg-note-toolbar-fab {
+                inline-size: 48px;
+                block-size: 48px;
+            }
+        }
     }
     &.is-hidden-nav {
         & .cg-note-toolbar-container[data-tbar-position*="fab"] {

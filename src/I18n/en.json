@@ -370,6 +370,10 @@
     "button-reveal-file-tooltip": "Show file in navigator",
     "button-whats-new": "What's\u00A0new?",
     "button-whats-new-tooltip": "Open a note about what's new",
+    "category": {
+      "description": "Group this toolbar under a category in settings. (Optional)",
+      "name": "Category"
+    },
     "command-suggest-modal": {
       "instruction-dismiss": "to dismiss",
       "instruction-navigate": "to navigate",
@@ -411,7 +415,7 @@
       "warning-webviewer": "⚠️ Warning: This is your Web viewer toolbar."
     },
     "description": {
-      "description": "Give this toolbar an optional description.",
+      "description": "Give this toolbar a description. (Optional)",
       "name": "Description"
     },
     "display-contexts": {
@@ -464,6 +468,7 @@
         "option-unhide-all": "Unhide all actions"
       },
       "description": "Override Obsidian's phone navigation bars.",
+      "description-native": "These overrides don't apply while Obsidian's native interface is on. Turn it off to change them.",
       "name": "Navigation bars",
       "top": {
         "description": "Hides Obsidian's top phone navigation bar.",
@@ -529,7 +534,7 @@
       "notice-open-settings": "Open hotkey settings {{cta}} →"
     },
     "icon": {
-      "description": "Assign an optional icon to this toolbar.",
+      "description": "Assign an icon to this toolbar. (Optional)",
       "name": "Icon",
       "tooltip": "Select icon (optional)"
     },
@@ -692,6 +697,7 @@
       "option-folder-root": "root folder only"
     },
     "name": {
+      "button-edit-identity-tooltip": "Edit name, icon, description, category",
       "description": "Give this toolbar a unique name.",
       "error-name-empty": "Toolbar name cannot be empty.",
       "error-toolbar-already-exists": "A toolbar already exists with this name.",

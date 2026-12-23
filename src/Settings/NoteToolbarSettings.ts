@@ -365,6 +365,7 @@ export interface ExportSettings {
 export interface ToolbarSettings {
 	uuid: string;
 	name: string;
+	category?: string;
 	commandPosition: PositionType;
 	customClasses: string;
 	defaultItem: string | null;

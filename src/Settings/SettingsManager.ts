@@ -1,4 +1,4 @@
-import { COMMAND_PREFIX_ITEM, COMMAND_PREFIX_TBAR, DEFAULT_ITEM_SETTINGS, DEFAULT_SETTINGS, ItemType, LocalVar, NONE_TOOLBAR, NONE_TOOLBAR_ID, NoteToolbarSettings, Position, PositionType, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { COMMAND_PREFIX_ITEM, COMMAND_PREFIX_TBAR, DEFAULT_ITEM_SETTINGS, DEFAULT_SETTINGS, ItemType, LocalVar, NONE_TOOLBAR, NONE_TOOLBAR_ID, NoteToolbarSettings, PositionType, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import { confirmWithModal } from "Settings/UI/Modals/ConfirmModal";
 import { getDefaultItemIcon, getUUID, isUuid } from "Utils/Utils";
 import NoteToolbarPlugin from "main";
@@ -105,21 +105,16 @@ export default class SettingsManager {
 	 */
 	public async duplicateToolbar(toolbar: ToolbarSettings): Promise<string> {
 		this.ntb.debug('duplicateToolbar', toolbar);
-		const newToolbar = {
-			uuid: getUUID(),
-			commandPosition: toolbar.commandPosition,
-			customClasses: "",
-			defaultItem: toolbar.defaultItem,
-			defaultStyles: JSON.parse(JSON.stringify(toolbar.defaultStyles)) as string[],
-			hasCommand: false,
-			items: [],
-			mobileStyles: JSON.parse(JSON.stringify(toolbar.mobileStyles)) as string[],
-			name: this.getUniqueToolbarName(toolbar.name, true),
-			position: JSON.parse(JSON.stringify(toolbar.position)) as Position,
-			updated: new Date().toISOString(),
-		} as ToolbarSettings;
+		const newToolbar = JSON.parse(JSON.stringify(toolbar)) as ToolbarSettings;
+		newToolbar.uuid = getUUID();
+		newToolbar.name = this.getUniqueToolbarName(toolbar.name, true);
+		newToolbar.updated = new Date().toISOString();
+		newToolbar.hasCommand = false;
+		newToolbar.items = [];
+		newToolbar.defaultItem = null;
 		for (const item of toolbar.items) {
-			await this.duplicateToolbarItem(newToolbar, item);
+			const dupeItem = await this.duplicateToolbarItem(newToolbar, item);
+			if (item.uuid === toolbar.defaultItem) newToolbar.defaultItem = dupeItem.uuid;
 		}
 		this.ntb.debug('duplicateToolbar: duplicated', newToolbar);
 		await this.addToolbar(newToolbar);
@@ -136,7 +131,6 @@ export default class SettingsManager {
 	public async duplicateToolbarItem(toolbar: ToolbarSettings, item: ToolbarItemSettings, insertIndex?: number): Promise<ToolbarItemSettings> {
 		const dupeItem = JSON.parse(JSON.stringify(item)) as ToolbarItemSettings;
 		const isEmptyItem = item.uuid === 'NEW_ITEM';
-		dupeItem.description = undefined;
 		dupeItem.hasCommand = false;
 		dupeItem.inGallery = false;
 		dupeItem.uuid = getUUID();
@@ -349,13 +343,15 @@ export default class SettingsManager {
 	 * @param toolbar ToolbarSettings to open
 	 * @param parent provide the NoteToolbarSettingTab if coming from settings UI; null if coming from editor 
 	 * @param isFromCommand if using command to create toolbar, set `true` to prompt user to set note property; default is `false`
+	 * @param isNew if the toolbar was just created, set `true` to start with the identity fields expanded; default is `false`
 	 */
     public openToolbarSettings(
 		toolbar: ToolbarSettings, 
 		parent: NoteToolbarSettingTab | null | undefined = null, 
-		isFromCommand = false
+		isFromCommand = false,
+		isNew = false
 	) {
-        const modal = new ToolbarSettingsModal(this.ntb.app, this.ntb, parent, toolbar, isFromCommand);
+        const modal = new ToolbarSettingsModal(this.ntb.app, this.ntb, parent, toolbar, isFromCommand, isNew);
 		modal.setTitle( toolbar.name 
 			? t('setting.title-edit-toolbar', { toolbar: toolbar.name, interpolation: { escapeValue: false } }) 
 			: t('setting.title-edit-toolbar_none'));

@@ -2,10 +2,12 @@
  * Callouts
  */
 
- /* hide built-in callout border on hover + edit icon */
-.cm-embed-block.cm-embed-block:not([data-is-launchpad]).cg-note-toolbar-container:hover,
-.cm-embed-block.cm-embed-block:not([data-is-launchpad])[data-is-ntb]:hover {
-    box-shadow: none; 
+ /* hide built-in callout border, corner rounding, and edit icon */
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-embed-block:not([data-is-launchpad]).cg-note-toolbar-container,
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-embed-block:not([data-is-launchpad])[data-is-ntb] {
+    --embed-block-shadow-hover: none;
+    border-radius: 0;
+    box-shadow: none;
     & .edit-block-button {
         display: none;
     }
@@ -45,6 +47,8 @@
 body.is-phone .cm-embed-block[data-tbar-position="top"] {
     margin-top: var(--ntb-tbar-top-mt-phone);
     padding-top: var(--ntb-tbar-top-pt-phone);
+    /* glide with the view header when the native top bar shows/hides (Obsidian 1.16); the transitionend also re-measures the toolbar height for the header offset */
+    transition: padding-top 100ms ease;
 }
 
 body.is-phone .mod-root .cg-note-toolbar-container[data-tbar-position="top"] {
@@ -67,6 +71,8 @@ body.is-phone .mod-root .cg-note-toolbar-container[data-tbar-position="top"] {
     border: 4px dashed var(--background-secondary);
     margin: 0em;
     padding: 1em;
+    /* fix: Obsidian 1.16 indents callout content to the title; the icon is hidden here */
+    --callout-content-indent: 0;
     & .callout-content {
         color: var(--background-secondary);       
     }
@@ -102,6 +108,8 @@ body .workspace .callout[data-callout="note-toolbar"] {
     padding: 0;
     padding-inline: var(--cg-nt-tbar-padding-inline);
     width: 100%;
+    /* fix: Obsidian 1.16 indents callout content to the title; the title is hidden here */
+    --callout-content-indent: 0;
 
     & .callout-title {
         display: none;
@@ -716,10 +724,10 @@ body.is-phone .cg-note-toolbar-container {
         }
     }
     &:is([data-tbar-position*="top"], [data-tbar-position*="props"]):is([data-ntb-meta*="autohide"], [data-ntb-meta*="mhd"]):not([data-ntb-meta*="mnhd"]) {
-        transition: opacity 0.3s ease-in-out, transform 0.3s ease-out;
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-out, padding-top 100ms ease;
         body.is-hidden-nav & {
             opacity: 0;
-            transition: opacity 0.3s ease-in-out;
+            transition: opacity 0.3s ease-in-out, padding-top 100ms ease;
             transform: translateY(calc(var(--ntb-toolbar-height) * -1));
             visibility: hidden;
         }

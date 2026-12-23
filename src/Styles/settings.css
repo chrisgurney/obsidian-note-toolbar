@@ -237,7 +237,75 @@
                 width: unset;
             }
         }
-    } 
+    }
+
+    /* no-border row keeps no divider or bottom rounding in the list */
+    & .note-toolbar-setting-toolbar-list .setting-item.note-toolbar-setting-no-border {
+        border-top: none;
+        border-radius: var(--setting-items-radius) var(--setting-items-radius) 0 0;
+    }
+
+    & .note-toolbar-setting-toolbar-category-heading {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        font-size: var(--font-ui-small);
+        gap: var(--size-4-2);
+        padding: var(--size-4-2) var(--size-4-4);
+        &:focus-visible {
+            outline: solid 2px var(--background-modifier-border-focus);
+        }
+        & .note-toolbar-setting-toolbar-category-name {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        & .note-toolbar-setting-toolbar-category-count {
+            color: var(--text-faint);
+            display: none;
+        }
+        & .note-toolbar-setting-toolbar-category-chevron {
+            color: var(--text-faint);
+            display: flex;
+            & svg {
+                height: var(--icon-xs);
+                transition: 0.1s;
+                width: var(--icon-xs);
+            }
+        }
+    }
+
+    & .note-toolbar-setting-items-container .note-toolbar-setting-toolbar-category[data-active="false"] {
+        display: block;
+        margin-bottom: 1em;
+        & .note-toolbar-setting-toolbar-list {
+            display: none;
+        }
+        & .note-toolbar-setting-toolbar-category-chevron svg {
+            transform: rotate(-90deg);
+        }
+        & .note-toolbar-setting-toolbar-category-count {
+            display: inline;
+        }
+    }
+
+    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category[data-active="false"] {
+        margin-bottom: 0;
+        & .note-toolbar-setting-toolbar-list {
+            display: block;
+        }
+        & .note-toolbar-setting-toolbar-category-count {
+            display: none;
+        }
+    }
+
+    /* headings are labels while searching, not toggles */
+    & .note-toolbar-setting-toolbar-list-container[data-searching="true"] .note-toolbar-setting-toolbar-category-heading {
+        cursor: default;
+        & .note-toolbar-setting-toolbar-category-chevron {
+            display: none;
+        }
+    }
 
     & .note-toolbar-setting-bottom-spacing {
         margin-bottom: 2em;
@@ -297,17 +365,54 @@
         }
     }
 
+    & .setting-item.note-toolbar-setting-tbar-identity {
+        align-items: center;
+        flex-direction: row;
+        justify-content: space-between;
+        /* align with heading rows, which have no inline padding */
+        padding-inline: 0;
+        /* summary would push the expanded fields down as it grows */
+        &[aria-expanded="true"] .setting-item-description {
+            display: none;
+        }
+        & .setting-item-description:empty {
+            display: none;
+        }
+        .is-phone & {
+            /* phone setting rows pad more below than desktop headings */
+            padding-bottom: var(--size-4-2);
+        }
+        & .setting-item-info {
+            cursor: pointer;
+            flex-grow: 1;
+        }
+        & .setting-item-control {
+            flex-shrink: 0;
+            justify-content: flex-end;
+            margin-left: auto;
+            margin-top: 0;
+            padding-inline-end: 0;
+            width: auto;
+            & .extra-settings-button {
+                margin-inline-end: 0;
+            }
+        }
+        /* collapsed header sits directly above the Items heading */
+        &[aria-expanded="false"] ~ .note-toolbar-setting-items-container .setting-item-heading {
+            .is-phone & {
+                padding-top: var(--size-4-4);
+            }
+        }
+    }
+
     & .setting-item.note-toolbar-setting-item-tbar-name {
         border-top: none;
         & .setting-item-control {
             display: flex;
             flex-wrap: wrap;
             gap: var(--size-4-2);
-            & input[type="text"] {
-                width: unset;
-            }
         }
-        & .setting-item-control .setting-error {
+        & .setting-item-control .note-toolbar-setting-field-error {
             flex-basis: 100%;
         }
     }

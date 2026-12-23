@@ -143,6 +143,11 @@ export default class ToolbarRenderer {
 		if (Platform.isMobile) { position = toolbar.position.mobile?.allViews?.position ?? PositionType.Props }
 			else { position = toolbar.position.desktop?.allViews?.position ?? PositionType.Props; }
 
+		// the native top bar replaces the view actions the tab bar position renders into
+		if (Platform.isPhone && position === PositionType.TabBar && this.ntb.utils.hasNativeChrome()) {
+			position = PositionType.Top;
+		}
+
 		if (Platform.isPhone) this.phoneTbarPosition = position;
 
         // if no view is provided, get the active view
@@ -289,6 +294,11 @@ export default class ToolbarRenderer {
                 // FIXME: add to modal header, but this is causing duplicate toolbars
                 // if (modalEl) viewHeader = modalEl.querySelector('.modal-header') as HTMLElement;
                 if (viewHeader) {
+					// sidebar transitions can detach and reattach the old toolbar; drop duplicates
+					if (Platform.isPhone) {
+						this.ntb.el.getAllToolbarEl(view)
+							.forEach(el => { if (el.id === toolbar.uuid && el !== embedBlock) el.remove(); });
+					}
 					viewHeader.insertAdjacentElement(Platform.isPhone ? 'beforebegin' : 'afterend', embedBlock);
 				}
 				else this.ntb.debug("> renderToolbar: Unable to find .view-header to insert toolbar");
@@ -1455,6 +1465,13 @@ export default class ToolbarRenderer {
 
 		if (!Platform.isPhone) return;
 
+		// navbar overrides don't apply under the native interface
+		if (this.ntb.utils.hasNativeChrome()) {
+			activeDocument.body.toggleClass('ntb-remove-view-header', false);
+			activeDocument.body.toggleClass('ntb-remove-nav', false);
+			return;
+		}
+
 		//
 		// top navigation bar (view header)
 		//
@@ -1572,27 +1589,34 @@ export default class ToolbarRenderer {
 		const offset = parseFloat(cssOffset) || 8;
 
 		// orientation default + override
-		// on Android, default to below the selection because the system toolbar is above the selection
-		const defaultOrientation = Platform.isAndroidApp ? 'below' : 'above';
+		// on Android and iOS, default below because the system toolbar is above the selection
+		const defaultOrientation = (Platform.isAndroidApp || Platform.isIosApp) ? 'below' : 'above';
 		const cssOrientation = getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-orientation').trim().toLowerCase();
 		let orientation: 'above' | 'below' = defaultOrientation;
 		if (cssOrientation === 'above' || cssOrientation === 'below') {
 			orientation = cssOrientation;
 		}
 
+		// clear the native touch selection menu and the selection handles
+		const isTouchWithNativeMenu = (Platform.isDesktopApp || Platform.isIosApp) && this.ntb.listeners.doc.lastPointerType === 'touch';
+		const touchOffsetAbove = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-above'));
+		const touchOffsetBelow = parseFloat(getComputedStyle(toolbarEl).getPropertyValue('--cg-nt-tbar-text-touch-offset-below'));
+		const offsetAbove = isTouchWithNativeMenu ? offset + (Number.isNaN(touchOffsetAbove) ? 56 : touchOffsetAbove) : offset;
+		const offsetBelow = isTouchWithNativeMenu ? offset + (Number.isNaN(touchOffsetBelow) ? 24 : touchOffsetBelow) : offset;
+
 		let top: number;
 		if (orientation === 'below') {
-			top = position.bottom + offset;
+			top = position.bottom + offsetBelow;
 			if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
-				top = position.top - toolbarEl.offsetHeight - offset;
+				top = position.top - toolbarEl.offsetHeight - offsetAbove;
 				// if still overflows above, clamp to top
 				if (top < offset) top = offset;
 			}
 		}
 		else {
-			top = position.top - toolbarEl.offsetHeight - offset;
+			top = position.top - toolbarEl.offsetHeight - offsetAbove;
 			if (top < offset) {
-				top = position.bottom + offset;
+				top = position.bottom + offsetBelow;
 				// if still overflows below, clamp to bottom
 				if (top + toolbarEl.offsetHeight > activeWindow.innerHeight - offset) {
 					top = activeWindow.innerHeight - toolbarEl.offsetHeight - offset;
@@ -1724,6 +1748,16 @@ export default class ToolbarRenderer {
 	/*************************************************************************
 	 * TOOLBAR REMOVAL
 	 *************************************************************************/
+
+	/** Removes duplicate toolbar elements, keeping the last of each. */
+	removeDuplicates() {
+		if (!Platform.isPhone) return;
+		const seen = new Set<string>();
+		[...this.ntb.el.getAllToolbarEl()].reverse().forEach(el => {
+			if (seen.has(el.id)) el.remove();
+			else seen.add(el.id);
+		});
+	}
 
 	/**
 	 * Remove the toolbar on the active file.

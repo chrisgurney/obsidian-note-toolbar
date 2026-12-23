@@ -203,7 +203,7 @@ export default class ContextMenu {
 					{ types: [PositionType.TabBar], title: t('setting.position.option-addressbar'), icon: 'panel-top-close' },
 					{ types: [PositionType.Props], title: t('setting.position.option-below-addressbar'), icon: 'panel-top-open' },
 					{ types: [PositionType.Bottom], title: t('setting.position.option-bottom'), icon: 'arrow-down-to-line' }
-				];
+				].filter(option => !(Platform.isPhone && this.ntb.utils.hasNativeChrome() && option.types.includes(PositionType.TabBar)));
 				if (currentPosition) {
 					WEB_VIEWER_POSITIONS
 						.filter(option => !option.types.includes(currentPosition))
@@ -336,7 +336,9 @@ export default class ContextMenu {
 				.setTitle(t('toolbar.menu-toolbar-settings'))
 				.setIcon('gear')
 				.onClick(() => {
-					this.ntb.commands.openSettings();
+					// open after the menu hides, so the sheet does not jump
+					contextMenu.onHide(() => this.ntb.commands.openSettings());
+					contextMenu.hide();
 				});
 			});
 
@@ -358,7 +360,8 @@ export default class ContextMenu {
 			defaultPositions.push({ type: PositionType.Top, title: t('setting.position.option-top'), icon: 'arrow-up-to-line' });
 			// should not be able to set position to tab bar, if view header is hidden
 			const isViewHeaderHidden = this.ntb.settings.obsidianUiVisibility['view-header'] === false;
-			if (!isViewHeaderHidden) {
+			const hasNativeChrome = this.ntb.utils.hasNativeChrome();
+			if (!isViewHeaderHidden && !hasNativeChrome) {
 				defaultPositions.push({ type: PositionType.TabBar, title: t('setting.position.option-tabbar'), icon: 'panel-top' });
 			}
 		}

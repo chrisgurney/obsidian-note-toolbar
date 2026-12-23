@@ -44,6 +44,8 @@ export default class WorkspaceListeners {
 		this.ntb.registerEvent(this.ntb.app.workspace.on('editor-menu', this.onEditorMenu));
 	}
 
+	private nativeChrome: boolean = activeDocument.body.classList.contains('has-native-chrome');
+
 	/**
 	 * Track changes to the theme (for better CSS overrides when rendering toolbars).
 	 */
@@ -51,6 +53,12 @@ export default class WorkspaceListeners {
 		// this.ntb.debug('--- CSS-CHANGE ---');
 		// update the global theme attribute (for styling)
 		activeDocument.body.setAttr('data-ntb-csstheme', this.ntb.app.vault.getConfig('cssTheme'));
+		// re-render when the native interface toggles, as chrome is rebuilt
+		const nativeChrome = activeDocument.body.classList.contains('has-native-chrome');
+		if (Platform.isPhone && nativeChrome !== this.nativeChrome) {
+			this.nativeChrome = nativeChrome;
+			window.setTimeout(() => this.ntb.render.renderForAllLeaves(), 300);
+		}
 	};
 
 	/**
@@ -98,6 +106,10 @@ export default class WorkspaceListeners {
 		else {
 			if (currentView) await this.ntb.render.renderForView(currentView);
 		}
+
+		// sidebar transitions can reattach a duplicate Top toolbar after rendering
+		this.ntb.render.removeDuplicates();
+		window.setTimeout(() => this.ntb.render.removeDuplicates(), 350);
 
 		// listen to scroll events for floating toolbars
 		// (layout change is fired when switching between reading and editing modes) 

@@ -2,6 +2,14 @@
  * Help
  */
 
+/* close button below the native top bar, matching its controls */
+.note-toolbar-view-close {
+    position: absolute;
+    top: calc(var(--safe-area-inset-top) + var(--view-header-height) + var(--size-4-2));
+    inset-inline-end: var(--size-4-4);
+    z-index: 1;
+}
+
 .note-toolbar-gallery-add-toolbar {
     margin-top: 16px;
     &:hover {
