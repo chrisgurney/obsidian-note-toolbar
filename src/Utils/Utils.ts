@@ -550,6 +550,17 @@ export function itemMatchesSearch(item: ToolbarItemSettings, fallbackName: strin
 }
 
 /**
+ * Returns true if a command's name or aliases match a search string.
+ * @param searchString provided search string, lowercased.
+ */
+export function commandMatchesSearch(command: Command, searchString: string): boolean {
+	// aliases are not in the obsidian types yet, and absent before 1.16.2
+	const aliases = (command as Command & { aliases?: string[] }).aliases ?? [];
+	return command.name.toLowerCase().includes(searchString)
+		|| aliases.some(alias => alias.toLowerCase().includes(searchString));
+}
+
+/**
  * Returns the best display text for a toolbar item without resolving
  * variables: the label if it has none, else the tooltip if it has none,
  * else what the item does, else its link or command ID. Used where a title
