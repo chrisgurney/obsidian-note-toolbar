@@ -7,12 +7,14 @@
  * That is what makes them testable today with zero refactoring.
  */
 import { App, Platform, WorkspaceLeaf } from 'obsidian';
+import type { Command } from 'obsidian';
 import type { ComponentType, DefaultStyleType, MobileStyleType, ToolbarItemSettings, ToolbarSettings, Visibility } from 'Settings/NoteToolbarSettings';
 import { DEFAULT_ITEM_SETTINGS, ItemType } from 'Settings/NoteToolbarSettings';
 import {
 	addComponentVisibility,
 	arraymove,
 	calcComponentVisToggles,
+	commandMatchesSearch,
 	getCommandIcon,
 	getDefaultItemIcon,
 	getLinkUiTarget,
@@ -338,5 +340,44 @@ describe('itemMatchesSearch', () => {
 		const item = makeItem({ link: 'a-toolbar-uuid', linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Menu } });
 		expect(itemMatchesSearch(item, '', 'a-toolbar')).toBe(false);
 		expect(itemMatchesSearch(item, '', '')).toBe(false);
+	});
+});
+
+describe('commandMatchesSearch', () => {
+	function makeCommand(partial: Partial<Command> & { aliases?: string[] }): Command {
+		return { id: 'app:open-settings', name: 'Open settings', ...partial } as Command;
+	}
+
+	it('matches on the command name', () => {
+		const command = makeCommand({});
+		expect(commandMatchesSearch(command, 'settings')).toBe(true);
+		expect(commandMatchesSearch(command, 'open set')).toBe(true);
+	});
+
+	it('matches on an alias when the name does not match', () => {
+		const command = makeCommand({ aliases: ['preferences'] });
+		expect(commandMatchesSearch(command, 'preferences')).toBe(true);
+		expect(commandMatchesSearch(command, 'pref')).toBe(true);
+	});
+
+	it('behaves as name-only search when there are no aliases', () => {
+		const command = makeCommand({});
+		expect(commandMatchesSearch(command, 'preferences')).toBe(false);
+	});
+
+	it('does not match when neither name nor aliases match', () => {
+		const command = makeCommand({ aliases: ['preferences', 'options'] });
+		expect(commandMatchesSearch(command, 'vault')).toBe(false);
+	});
+
+	it('ignores case in the name and aliases', () => {
+		const command = makeCommand({ name: 'Open Settings', aliases: ['Preferences'] });
+		expect(commandMatchesSearch(command, 'settings')).toBe(true);
+		expect(commandMatchesSearch(command, 'preferences')).toBe(true);
+	});
+
+	it('matches everything on an empty search string', () => {
+		expect(commandMatchesSearch(makeCommand({}), '')).toBe(true);
+		expect(commandMatchesSearch(makeCommand({ aliases: ['preferences'] }), '')).toBe(true);
 	});
 });

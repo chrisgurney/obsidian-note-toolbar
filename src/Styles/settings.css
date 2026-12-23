@@ -375,6 +375,13 @@
         &[aria-expanded="true"] .setting-item-description {
             display: none;
         }
+        & .setting-item-description:empty {
+            display: none;
+        }
+        .is-phone & {
+            /* phone setting rows pad more below than desktop headings */
+            padding-bottom: var(--size-4-2);
+        }
         & .setting-item-info {
             cursor: pointer;
             flex-grow: 1;
@@ -388,6 +395,12 @@
             width: auto;
             & .extra-settings-button {
                 margin-inline-end: 0;
+            }
+        }
+        /* collapsed header sits directly above the Items heading */
+        &[aria-expanded="false"] ~ .note-toolbar-setting-items-container .setting-item-heading {
+            .is-phone & {
+                padding-top: var(--size-4-4);
             }
         }
     }
