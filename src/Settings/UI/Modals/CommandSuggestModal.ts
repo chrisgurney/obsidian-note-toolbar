@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { Command, SuggestModal } from "obsidian";
 import { t } from "Settings/NoteToolbarSettings";
+import { commandMatchesSearch } from "Utils/Utils";
 
 export default class CommandSuggestModal extends SuggestModal<Command> {
 
@@ -27,7 +28,7 @@ export default class CommandSuggestModal extends SuggestModal<Command> {
         this.inputEl.removeAttribute("data-command-id");
 
         this.commands.forEach((command: Command) => {
-            if (command.name.toLowerCase().includes(lowerCaseInputStr)) {
+            if (commandMatchesSearch(command, lowerCaseInputStr)) {
                 suggestions.push(command);
             }
         });

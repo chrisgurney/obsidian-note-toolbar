@@ -1,4 +1,5 @@
 import { AbstractInputSuggest, App, Command } from "obsidian";
+import { commandMatchesSearch } from "Utils/Utils";
 
 export default class CommandSuggester extends AbstractInputSuggest<Command> {
 
@@ -16,7 +17,7 @@ export default class CommandSuggester extends AbstractInputSuggest<Command> {
         const lowerCaseInputStr = inputStr.toLowerCase();
 
         this.commands.forEach((command: Command) => {
-            if (command.name.toLowerCase().includes(lowerCaseInputStr)) {
+            if (commandMatchesSearch(command, lowerCaseInputStr)) {
                 suggestions.push(command);
             }
         });
