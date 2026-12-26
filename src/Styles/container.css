@@ -69,7 +69,7 @@ body .cg-note-toolbar-bar-container {
 
     &[data-tbar-position="top"] {
         .is-mobile & {
-            padding-inline: var(--cg-nt-tbar-top-padding-x-mobile);
+            padding-inline: var(--ntb-tbar-top-padding-x-mobile, var(--cg-nt-tbar-top-padding-x-mobile));
         }
         .workspace-leaf-content[data-type="bases"] &, .workspace-leaf-content[data-type="canvas"] & {
             &[data-ntb-meta*="wide"] {
@@ -164,4 +164,9 @@ body.is-phone.ntb-is-sidedock-open .cg-note-toolbar-container[data-tbar-position
     & > .cm-contentContainer {
         grid-row: text;
     }
+}
+
+/* align sticky props toolbars with the native chrome inset */
+body.is-phone.has-native-chrome .cg-note-toolbar-container[data-tbar-position="props"]:is([data-ntb-meta*="sticky"], [data-ntb-meta*="mstcky"]) {
+    margin-inline: calc(var(--size-4-4) - var(--size-4-6));
 }
