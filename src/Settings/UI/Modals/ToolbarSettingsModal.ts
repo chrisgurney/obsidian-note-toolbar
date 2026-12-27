@@ -9,7 +9,7 @@ import ToolbarStyleUi from '../Components/ToolbarStyleUi';
 import CategorySuggester from '../Suggesters/CategorySuggester';
 import ItemSuggester from '../Suggesters/ItemSuggester';
 import { fixToggleTab, getDisclaimersFr, iconTextFr, learnMoreFr, removeFieldError } from "../Utils/SettingsUIUtils";
-import { getToolbarCategories, isInstanceOf, normalizeToolbarCategory } from 'Utils/Utils';
+import { isInstanceOf } from 'Utils/Utils';
 import IconSuggestModal from './IconSuggestModal';
 
 export const enum SettingsAttr {
@@ -281,11 +281,7 @@ export default class ToolbarSettingsModal extends Modal {
 							this.ntb.settingsUtils.setFieldError(this, nameSetting.controlEl, 'beforeend', t('setting.name.error-toolbar-already-exists'));
 						}
 						else {
-							this.toolbar.name = value;
-							this.toolbar.updated = new Date().toISOString();
-							this.ntb.settings.toolbars.sort((a, b) => a.name.localeCompare(b.name));
-							if (this.toolbar.hasCommand) this.ntb.commands.updateToolbarCommand(this.toolbar, false);
-							await this.ntb.settingsManager.save();
+							await this.ntb.settingsManager.updateToolbarIdentity(this.toolbar, { name: value });
 							this.setTitle(this.toolbar.name
 								? t('setting.title-edit-toolbar', { toolbar: this.toolbar.name })
 								: t('setting.title-edit-toolbar_none'));
@@ -348,9 +344,7 @@ export default class ToolbarSettingsModal extends Modal {
 				.addText(cb => cb
 					.setValue(this.toolbar.description ?? '')
 					.onChange(debounce(async (value) => {
-						this.toolbar.description = value;
-						this.toolbar.updated = new Date().toISOString();
-						await this.ntb.settingsManager.save();
+						await this.ntb.settingsManager.updateToolbarIdentity(this.toolbar, { description: value });
 						this.updateIdentityHeader();
 					}, 750)));
 		});
@@ -363,10 +357,7 @@ export default class ToolbarSettingsModal extends Modal {
 				.addText(cb => {
 					cb.setValue(this.toolbar.category ?? '')
 						.onChange(debounce(async (value) => {
-							this.toolbar.category = normalizeToolbarCategory(
-								value, getToolbarCategories(this.ntb.settings.toolbars));
-							this.toolbar.updated = new Date().toISOString();
-							await this.ntb.settingsManager.save();
+							await this.ntb.settingsManager.updateToolbarIdentity(this.toolbar, { category: value });
 							this.updateIdentityHeader();
 						}, 750));
 					new CategorySuggester(this.ntb, cb.inputEl);
@@ -390,18 +381,13 @@ export default class ToolbarSettingsModal extends Modal {
 	}
 
 	updateToolbarIcon(settingEl: HTMLElement, selectedIcon: string) {
-		this.toolbar.icon = (selectedIcon === t('setting.icon-suggester.option-no-icon') ? "" : selectedIcon);
+		const icon = (selectedIcon === t('setting.icon-suggester.option-no-icon') ? "" : selectedIcon);
+		const update = this.ntb.settingsManager.updateToolbarIdentity(this.toolbar, { icon });
 		this.updateIdentityHeader();
-		void this.ntb.settingsManager.save().then(() => {
-			setIcon(settingEl, selectedIcon === t('setting.icon-suggester.option-no-icon') ? 'lucide-plus-square' : selectedIcon);
-			settingEl.setAttribute('data-note-toolbar-no-icon', selectedIcon === t('setting.icon-suggester.option-no-icon') ? 'true' : 'false');
+		void update.then(() => {
+			setIcon(settingEl, icon || 'lucide-plus-square');
+			settingEl.setAttribute('data-note-toolbar-no-icon', icon ? 'false' : 'true');
 		});
-        // update ribbon item if it exists
-        const ribbonItem = this.ntb.ribbon.get(this.toolbar.uuid);
-        if (ribbonItem !== undefined) {
-            const updatedRibbonItem = { ...ribbonItem, icon: this.toolbar.icon || this.ntb.settings.icon };
-            this.ntb.ribbon.update(updatedRibbonItem);
-        }
 	}
 
 	/**

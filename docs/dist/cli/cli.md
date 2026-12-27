@@ -308,7 +308,7 @@ Lists toolbars that are visible (positioned) in the current view.
 format=csv|tsv  # Output format (default: tsv)
 ```
 
-## Create toolbars
+## Toolbars
 
 ### `note-toolbar:import`
 
@@ -334,8 +334,33 @@ note-toolbar:import toolbar="Daily Notes" callout='> [!note-toolbar]\\n> - [:LiA
 Creates a new toolbar.
 
 ```sh
-name=<name>         # Toolbar name
-desc=<description>  # Toolbar description (1.34)
-icon=<iconName>     # Toolbar icon, from Lucide's icon set (1.34)
+name=<name>          # Toolbar name
+desc=<description>   # Toolbar description (1.34)
+icon=<iconName>      # Toolbar icon, from Lucide's icon set (1.34)
+category=<category>  # Toolbar category in settings (1.37)
+```
+
+### `note-toolbar:update-toolbar`
+
+> Available in `1.37`
+
+Updates a toolbar's name, description, icon, or category. Use an empty value to clear the description, icon, or category. Renaming a toolbar does not update `notetoolbar` properties in notes, which reference toolbars by name.
+
+```sh
+toolbar=<nameOrId>   # Toolbar to update (name or ID) (required)
+name=<name>          # New toolbar name
+desc=<description>   # Toolbar description (empty value clears it)
+icon=<iconName>      # Toolbar icon, from Lucide's icon set (empty value clears it)
+category=<category>  # Toolbar category in settings (empty value clears it)
+```
+
+#### Examples
+
+```sh
+# Rename a toolbar and set its category
+note-toolbar:update-toolbar toolbar="Formatting" name="Format" category=Tools
+
+# Clear a toolbar's description and category
+note-toolbar:update-toolbar toolbar="Format" desc="" category=""
 ```
 
