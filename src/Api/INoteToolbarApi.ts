@@ -362,7 +362,7 @@ export default interface INoteToolbarApi<T> {
     prompt: (options?: NtbPromptOptions) => Promise<string | null>;
 
     /**
-     * Sets the given property's value in the active note. Set the property to `null` to remove it. Property names match case-insensitively, and an existing property keeps its capitalization.
+     * Sets the given property's value in the active note. Set the property to `null` to remove it. Capitalization doesn't matter, and an existing property's capitalization doesn't change.
      * 
      * Error behavior: does not throw. With no active note, it reports the error and returns.
      * 
