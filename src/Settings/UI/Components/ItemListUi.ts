@@ -2,7 +2,7 @@ import NoteToolbarPlugin from "main";
 import { getIcon, Platform, setIcon, Setting, setTooltip } from "obsidian";
 import { ItemType, SettingFieldItemMap, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import Sortable from "sortablejs";
-import { arraymove, isInstanceOf, moveElement } from "Utils/Utils";
+import { arraymove, getCommandIcon, isInstanceOf, moveElement } from "Utils/Utils";
 import { importFromModal } from "../Modals/ImportModal";
 import ItemModal from "../Modals/ItemModal";
 import ToolbarSettingsModal, { SettingsAttr } from "../Modals/ToolbarSettingsModal";
@@ -821,7 +821,7 @@ export function renderItemPreviewEl(
             else {
                 const commandIconEl = itemPreviewContent.createSpan();
                 commandIconEl.addClass('note-toolbar-setting-command-indicator');
-                setIcon(commandIconEl, 'terminal');
+                setIcon(commandIconEl, getCommandIcon());
                 setTooltip(commandIconEl, t('setting.use-item-command.tooltip-command-indicator', { command: itemCommand.name, interpolation: { escapeValue: false } }));
             }
         }

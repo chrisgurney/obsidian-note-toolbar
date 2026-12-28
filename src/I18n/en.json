@@ -238,7 +238,7 @@
     "label-share-preview": "preview",
     "label-share-script": "script",
     "label-share-uri": "Share as link",
-    "menu-copy-share": "Copy / Share...",
+    "menu-copy-share": "Copy as callout / Share...",
     "option-uri": "Use Obsidian URI",
     "option-uri-description": "Provides an obsidian:// link instead of an https:// URL.",
     "title-share": "Copy / Share toolbar: {{toolbar}}",
@@ -534,8 +534,8 @@
       "tooltip-view-tip": "View this tip"
     },
     "hotkeys": {
-      "label-set": "Set hotkey",
       "label-settings": "Open hotkey settings",
+      "menu-set": "Set hotkey...",
       "notice-open-settings": "Open hotkey settings {{cta}} →"
     },
     "icon": {
@@ -564,7 +564,7 @@
       "menu-copy-id-title": "Item developer ID",
       "menu-copy-item": "Copy item to toolbar...",
       "menu-copy-item-notice": "Copied item to toolbar: {{toolbarName}}",
-      "menu-copy-share": "Copy / Share...",
+      "menu-copy-share": "Copy as callout / Share...",
       "menu-more-actions": "More actions...",
       "menu-move-item": "Move item to toolbar...",
       "menu-move-item-notice": "Moved item to toolbar: {{toolbarName}}",

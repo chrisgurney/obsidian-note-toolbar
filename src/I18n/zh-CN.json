@@ -523,8 +523,8 @@
       "tooltip-view-tip": "查看此提示"
     },
     "hotkeys": {
-      "label-set": "设置快捷键",
       "label-settings": "打开快捷键设置",
+      "menu-set": "",
       "notice-open-settings": "打开快捷键设置 {{cta}} →"
     },
     "icon": {

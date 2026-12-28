@@ -2,7 +2,7 @@ import { Adapter } from "Adapters/Adapter";
 import NoteToolbarPlugin from "main";
 import { ButtonComponent, debounce, DropdownComponent, ExtraButtonComponent, FileExplorerPlugin, MarkdownViewModeType, Menu, MenuItem, normalizePath, Notice, PaneType, Platform, setIcon, Setting, SettingGroup, ToggleComponent } from "obsidian";
 import { ComponentType, ErrorBehavior, ItemType, LINK_OPTIONS, RibbonItem, SETTINGS_DISCLAIMERS, SettingType, t, TARGET_OPTIONS, ToolbarItemSettings, ToolbarSettings, ViewModeType } from "Settings/NoteToolbarSettings";
-import { addComponentVisibility, getDefaultItemIcon, getElementPosition, isValidUri, removeComponentVisibility } from "Utils/Utils";
+import { addComponentVisibility, getCommandIcon, getDefaultItemIcon, getElementPosition, isValidUri, removeComponentVisibility } from "Utils/Utils";
 import CopyTextModal from "../Modals/CopyTextModal";
 import IconSuggestModal from "../Modals/IconSuggestModal";
 import ItemModal from "../Modals/ItemModal";
@@ -243,31 +243,39 @@ export default class ToolbarItemUi {
                         .onClick(async () => this.handleItemDuplicate(toolbarItem));
             });
 
-            if (![ItemType.Break, ItemType.Group, ItemType.Separator, ItemType.Spreader].includes(toolbarItem.linkAttr.type)) {
-                const itemCommand = this.ntb.commands.getCommandFor(toolbarItem);
-                const hotkey = itemCommand ? this.ntb.hotkeys.getHotkeyText(itemCommand) : undefined;
+        }
+
+        //
+        // command toggle + hotkey chip
+        //
+
+        if (![ItemType.Break, ItemType.Group, ItemType.Separator, ItemType.Spreader].includes(toolbarItem.linkAttr.type)) {
+
+            const itemCommand = this.ntb.commands.getCommandFor(toolbarItem);
+            const hotkey = (!Platform.isPhone && itemCommand) ? this.ntb.hotkeys.getHotkeyText(itemCommand) : undefined;
+
+            new Setting(itemControlsContainer)
+                .setClass('note-toolbar-setting-item-visibility-and-controls')
+                .addButton((btn: ButtonComponent) => {
+                    btn
+                        .setIcon(getCommandIcon())
+                        .setTooltip(toolbarItem.hasCommand ? t('setting.use-item-command.name-remove') : t('setting.use-item-command.name-add'))
+                        .onClick(async () => this.handleItemCommandToggle(toolbarItem));
+                    btn.buttonEl.setAttribute('aria-pressed', toolbarItem.hasCommand.toString());
+                });
+
+            if (hotkey && itemCommand) {
                 new Setting(itemControlsContainer)
                     .setClass('note-toolbar-setting-item-visibility-and-controls')
-                    .addButton((btn) => {
-                        if (!hotkey) btn.setIcon('keyboard');
-                        if (hotkey) btn.setButtonText(hotkey);
-                        btn.setTooltip(hotkey ? t('setting.hotkeys.label-settings') : t('setting.hotkeys.label-set'));
-                        btn.onClick(async () => {
-                            // if a command doesn't already exist, create it and open hotkey settings
-                            if (!itemCommand) {
-                                await this.ntb.commands.addItemCommand(toolbarItem, (commandName) => {
-                                    new Notice(
-                                        t('setting.use-item-command.notice-command-added', { command: commandName, interpolation: { escapeValue: false } })
-                                    ).containerEl.addClass('mod-success');
-                                    this.parent.close();
-                                    this.ntb.commands.openHotkeySettings(commandName);
-                                });
-                            }
-                            else {
+                    .addButton((btn: ButtonComponent) => {
+                        btn
+                            .setButtonText(hotkey)
+                            .setTooltip(t('setting.hotkeys.label-settings'))
+                            .onClick(() => {
                                 this.parent.close();
                                 this.ntb.commands.openHotkeySettings(itemCommand.name);
-                            }
-                        });
+                            });
+                        btn.buttonEl.addClass('note-toolbar-setting-hotkey');
                     });
             }
 
@@ -426,6 +434,36 @@ export default class ToolbarItemUi {
     }
 
     /**
+     * Adds or removes the item command.
+     * @param toolbarItem Item to toggle the command for.
+     */
+    async handleItemCommandToggle(toolbarItem: ToolbarItemSettings) {
+        toolbarItem.hasCommand = !toolbarItem.hasCommand;
+        if (toolbarItem.hasCommand) {
+            await this.ntb.commands.addItemCommand(toolbarItem, (commandName) => {
+                // open notice with a CTA to change hotkeys
+                const message =
+                    t('setting.use-item-command.notice-command-added', { command: commandName, interpolation: { escapeValue: false } }) +
+                    (Platform.isPhone ? '' : '\n' + t('setting.hotkeys.notice-open-settings', { cta: Platform.isDesktop ? t('notice.cta-click') : t('notice.cta-tap') }));
+                const notice = new Notice(message, 10000);
+                notice.containerEl.addClass('mod-success');
+                const noticeEl = notice.messageEl;
+                noticeEl.addClass('note-toolbar-notice-pointer');
+                this.ntb.registerDomEvent(noticeEl, 'click', () => {
+                    notice.hide();
+                    this.parent.close();
+                    this.ntb.commands.openHotkeySettings(commandName);
+                });
+                this.parent.display();
+            });
+        }
+        else {
+            await this.ntb.commands.removeItemCommand(toolbarItem);
+            this.parent.display();
+        }
+    }
+
+    /**
      * Creates the actions menu for the item.
      * @param toolbarItem Item to generate a menu for.
      * @returns the menu.
@@ -490,56 +528,37 @@ export default class ToolbarItemUi {
                     });
             });
 
-            // copy item command URI
-            if (toolbarItem.hasCommand) {
-                const itemCommand = this.ntb.commands.getCommandFor(toolbarItem);
-                if (itemCommand) {
+            const itemCommand = toolbarItem.hasCommand ? this.ntb.commands.getCommandFor(toolbarItem) : undefined;
+            if (itemCommand) {
+
+                // set hotkey, when none is set
+                if (!Platform.isPhone && !this.ntb.hotkeys.getHotkeyText(itemCommand)) {
                     menu.addItem((menuItem: MenuItem) => {
                         menuItem
-                            .setTitle(t('setting.use-item-command.name-copy'))
-                            .setIcon('copy')
+                            .setTitle(t('setting.hotkeys.menu-set'))
+                            .setIcon('keyboard')
                             .onClick(() => {
-                                const commandText = `obsidian://note-toolbar?command=${itemCommand.id}`;
-                                const copyTextModal = new CopyTextModal( this.ntb, commandText,
-                                    t('command.copy-command-title'),
-                                    learnMoreFr(t('command.copy-command-description'), 'Note-Toolbar-Callouts'));
-                                copyTextModal.open();
+                                this.parent.close();
+                                this.ntb.commands.openHotkeySettings(itemCommand.name);
                             });
                     });
                 }
-            }
 
-            // add command / remove command
-            menu.addItem((menuItem: MenuItem) => {
-                menuItem
-                    .setTitle(toolbarItem.hasCommand ? t('setting.use-item-command.name-remove') : t('setting.use-item-command.name-add'))
-                    .setIcon('terminal')
-                    .onClick(async () => {
-                        toolbarItem.hasCommand = !toolbarItem.hasCommand;
-                        if (toolbarItem.hasCommand) {
-                            await this.ntb.commands.addItemCommand(toolbarItem, (commandName) => {
-                                // open notice with a CTA to change hotkeys
-                                const message = 
-                                    t('setting.use-item-command.notice-command-added', { command: commandName, interpolation: { escapeValue: false } }) +
-                                    (Platform.isPhone ? '' : '\n' + t('setting.hotkeys.notice-open-settings', { cta: Platform.isDesktop ? t('notice.cta-click') : t('notice.cta-tap') }));
-                                const notice = new Notice(message, 10000);
-                                notice.containerEl.addClass('mod-success');
-                                const noticeEl = notice.messageEl;
-                                noticeEl.addClass('note-toolbar-notice-pointer');
-                                this.ntb.registerDomEvent(noticeEl, 'click', () => {
-                                    notice.hide();
-                                    this.parent.close();
-                                    this.ntb.commands.openHotkeySettings(commandName);
-                                });
-                                this.parent.display();
-                            });
-                        }
-                        else {
-                            await this.ntb.commands.removeItemCommand(toolbarItem);
-                            this.parent.display();
-                        }
-                    });
-            });
+                // copy item command URI
+                menu.addItem((menuItem: MenuItem) => {
+                    menuItem
+                        .setTitle(t('setting.use-item-command.name-copy'))
+                        .setIcon('copy')
+                        .onClick(() => {
+                            const commandText = `obsidian://note-toolbar?command=${itemCommand.id}`;
+                            const copyTextModal = new CopyTextModal( this.ntb, commandText,
+                                t('command.copy-command-title'),
+                                learnMoreFr(t('command.copy-command-description'), 'Note-Toolbar-Callouts'));
+                            copyTextModal.open();
+                        });
+                });
+
+            }
 
             menu.addSeparator();
 

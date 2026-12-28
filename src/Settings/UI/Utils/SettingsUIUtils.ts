@@ -920,7 +920,7 @@ export default class SettingsUIUtils {
 				else {
 					const commandIconEl = nameContainerEl.createSpan();
 					commandIconEl.addClass('note-toolbar-setting-command-indicator');
-					setIcon(commandIconEl, 'terminal');
+					setIcon(commandIconEl, getCommandIcon());
 					setTooltip(commandIconEl, t('setting.use-item-command.tooltip-command-indicator', { command: tbarCommand.name, interpolation: { escapeValue: false } }));
 				}
 			}
