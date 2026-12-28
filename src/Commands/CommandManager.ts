@@ -7,7 +7,7 @@ import ToolbarSettingsModal from "Settings/UI/Modals/ToolbarSettingsModal";
 import ToolbarSuggestModal from "Settings/UI/Modals/ToolbarSuggestModal";
 import NoteToolbarSettingTab from "Settings/UI/NoteToolbarSettingTab";
 import { learnMoreFr } from "Settings/UI/Utils/SettingsUIUtils";
-import { getItemText } from "Utils/Utils";
+import { getItemText, isSamePropertyName } from "Utils/Utils";
 import NoteToolbarPlugin from "main";
 import { Command, ItemView, Notice } from "obsidian";
 
@@ -303,7 +303,7 @@ export default class CommandManager {
      * Does nothing if toolbar property is set to `tags`.
      */
     useToolbar() {
-        if (this.ntb.settings.toolbarProp === 'tags') return;
+        if (isSamePropertyName(this.ntb.settings.toolbarProp, 'tags')) return;
         const modal = new ToolbarSuggestModal(this.ntb, true, false, (toolbar: ToolbarSettings) => {
             if (toolbar.uuid === EMPTY_TOOLBAR_ID) {
                 void this.ntb.api.setProperty(this.ntb.settings.toolbarProp, null);

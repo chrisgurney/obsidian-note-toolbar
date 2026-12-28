@@ -18,19 +18,23 @@ import {
 	getCommandIcon,
 	getDefaultItemIcon,
 	getLinkUiTarget,
-	getNewToolbarDefaultStyles,
+	getPropertyValue,
 	getUUID,
 	getViewId,
 	hasStyle,
 	hasVisibleComponents,
 	importArgs,
 	isInstanceOf,
+	isSamePropertyName,
 	isUuid,
 	isValidUri,
 	itemMatchesSearch,
 	moveElement,
 	removeComponentVisibility,
+	resolvePropertyKey,
+	setPropertyValue,
 	toolbarHasMenu,
+	getNewToolbarDefaultStyles,
 } from 'Utils/Utils';
 import { MarkdownView } from 'obsidian';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -397,5 +401,57 @@ describe('commandMatchesSearch', () => {
 	it('matches everything on an empty search string', () => {
 		expect(commandMatchesSearch(makeCommand({}), '')).toBe(true);
 		expect(commandMatchesSearch(makeCommand({ aliases: ['preferences'] }), '')).toBe(true);
+	});
+});
+
+describe('property name resolution', () => {
+	it('isSamePropertyName ignores capitalization only', () => {
+		expect(isSamePropertyName('Coordinates', 'coordinates')).toBe(true);
+		expect(isSamePropertyName('tags', 'Tags')).toBe(true);
+		expect(isSamePropertyName('coordinates', 'coordinate')).toBe(false);
+	});
+
+	it('resolvePropertyKey prefers an exact match', () => {
+		const frontmatter = { Coordinates: 'capitalized', coordinates: 'lowercase' };
+		expect(resolvePropertyKey(frontmatter, 'coordinates')).toBe('coordinates');
+		expect(resolvePropertyKey(frontmatter, 'Coordinates')).toBe('Coordinates');
+	});
+
+	it('resolvePropertyKey falls back to a case-insensitive match', () => {
+		expect(resolvePropertyKey({ Coordinates: 'x' }, 'coordinates')).toBe('Coordinates');
+		expect(resolvePropertyKey({ coordinates: 'x' }, 'COORDINATES')).toBe('coordinates');
+		expect(resolvePropertyKey({ other: 'x' }, 'coordinates')).toBeUndefined();
+		expect(resolvePropertyKey(undefined, 'coordinates')).toBeUndefined();
+	});
+
+	it('getPropertyValue reads regardless of capitalization', () => {
+		expect(getPropertyValue({ Coordinates: 'x' }, 'coordinates')).toBe('x');
+		expect(getPropertyValue({ Coordinates: 'a', coordinates: 'b' }, 'coordinates')).toBe('b');
+		expect(getPropertyValue({ Coordinates: null }, 'coordinates')).toBeNull();
+		expect(getPropertyValue(undefined, 'coordinates')).toBeUndefined();
+	});
+
+	it('setPropertyValue updates an existing key under its own capitalization', () => {
+		const frontmatter: Record<string, unknown> = { Coordinates: 'old' };
+		setPropertyValue(frontmatter, 'coordinates', 'new');
+		expect(frontmatter).toEqual({ Coordinates: 'new' });
+	});
+
+	it('setPropertyValue creates the key as given when no variant exists', () => {
+		const frontmatter: Record<string, unknown> = { other: 'x' };
+		setPropertyValue(frontmatter, 'Created', '2026-12-26');
+		expect(frontmatter).toEqual({ other: 'x', Created: '2026-12-26' });
+	});
+
+	it('setPropertyValue does not collapse other variants on set', () => {
+		const frontmatter: Record<string, unknown> = { NoteToolbar: 'old', notetoolbar: 'older' };
+		setPropertyValue(frontmatter, 'notetoolbar', 'new');
+		expect(frontmatter).toEqual({ NoteToolbar: 'old', notetoolbar: 'new' });
+	});
+
+	it('setPropertyValue with null removes every case variant', () => {
+		const frontmatter: Record<string, unknown> = { NoteToolbar: 'a', notetoolbar: 'b', other: 'x' };
+		setPropertyValue(frontmatter, 'NOTETOOLBAR', null);
+		expect(frontmatter).toEqual({ other: 'x' });
 	});
 });

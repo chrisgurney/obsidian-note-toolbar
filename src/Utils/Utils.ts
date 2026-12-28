@@ -862,6 +862,35 @@ export function getToolbarCategories(toolbars: ToolbarSettings[]): string[] {
 		.filter((category): category is string => category !== null);
 }
 
+/** True if two property names differ only by capitalization. */
+export function isSamePropertyName(a: string, b: string): boolean {
+	return a.toLowerCase() === b.toLowerCase();
+}
+
+/** Resolves a property name to the frontmatter key it matches, exact match first. */
+export function resolvePropertyKey(frontmatter: Record<string, unknown> | undefined, property: string): string | undefined {
+	if (!frontmatter) return undefined;
+	if (property in frontmatter) return property;
+	return Object.keys(frontmatter).find((key) => isSamePropertyName(key, property));
+}
+
+/** Gets a frontmatter value by property name, regardless of capitalization. */
+export function getPropertyValue(frontmatter: Record<string, unknown> | undefined, property: string): unknown {
+	const key = resolvePropertyKey(frontmatter, property);
+	return key === undefined ? undefined : frontmatter?.[key];
+}
+
+/** Sets or removes (null) a frontmatter property, reusing an existing key's capitalization. */
+export function setPropertyValue(frontmatter: Record<string, unknown>, property: string, value: unknown): void {
+	if (value === null) {
+		for (const key of Object.keys(frontmatter)) {
+			if (isSamePropertyName(key, property)) delete frontmatter[key];
+		}
+		return;
+	}
+	frontmatter[resolvePropertyKey(frontmatter, property) ?? property] = value;
+}
+
 /** Normalizes a category value against existing categories. */
 export function normalizeToolbarCategory(value: string, existingCategories: string[]): string | undefined {
 	const category = value.trim();

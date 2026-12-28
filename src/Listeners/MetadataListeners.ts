@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { TFile, CachedMetadata, debounce, ItemView, Notice, FrontMatterCache } from "obsidian";
 import { t } from "Settings/NoteToolbarSettings";
+import { isSamePropertyName } from "Utils/Utils";
 
 
 export default class WorkspaceListeners {
@@ -45,7 +46,7 @@ export default class WorkspaceListeners {
 
 		// prompt to create a toolbar if it doesn't exist in the Note Toolbar property
 		const ntbPropValue = this.ntb.rules.getToolbarNameFromProps(cachedFrontmatter);
-		if (ntbPropValue && this.ntb.settings.toolbarProp !== 'tags') {
+		if (ntbPropValue && !isSamePropertyName(this.ntb.settings.toolbarProp, 'tags')) {
 			// make sure just the relevant property changed in the open file
 			if (this.lastFileOpenedOnCacheChange !== file) this.lastNtbPropValue = undefined;
 			const ignoreToolbar = ntbPropValue.includes('none') ? true : false;
