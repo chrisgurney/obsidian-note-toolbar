@@ -162,7 +162,7 @@ export default interface INoteToolbarApi<T> {
     getItem: (id: string) => IItem | undefined;
 
     /**
-     * Gets the value of the given property in the active note.
+     * Gets the value of the given property in the active note. Capitalization doesn't matter.
      * 
      * @param property The property to get the frontmatter for.
      * @returns The frontmatter value for the given property, or `undefined` if it does not exist.
@@ -362,7 +362,7 @@ export default interface INoteToolbarApi<T> {
     prompt: (options?: NtbPromptOptions) => Promise<string | null>;
 
     /**
-     * Sets the given property's value in the active note. Set the property to `null` to remove it.
+     * Sets the given property's value in the active note. Set the property to `null` to remove it. Capitalization doesn't matter, and an existing property's capitalization doesn't change.
      * 
      * Error behavior: does not throw. With no active note, it reports the error and returns.
      * 
