@@ -428,7 +428,7 @@ export default class ItemListUi {
                     itemVisState === 'hidden' ? 'eye-off' :
                         itemVisState === 'mobile' ? 'monitor-off' :
                             itemVisState === 'desktop' ? 'note-toolbar-tablet-smartphone-off' :
-                                itemVisState === 'reading' ? 'book-open' : 'pencil'
+                                itemVisState === 'reading' ? 'book-open' : 'pen-line'
                 );
                 setTooltip(visibilityStatusEl, itemVisTooltip);
             }
