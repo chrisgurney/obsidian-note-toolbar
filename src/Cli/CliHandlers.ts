@@ -69,6 +69,7 @@ export default class CliHandlers {
         'note-toolbar:settings': this.handleSettings.bind(this),
         'note-toolbar:status': this.handleStatus.bind(this),
         'note-toolbar:toolbars': this.handleToolbars.bind(this),
+        'note-toolbar:update-toolbar': this.handleUpdateToolbar.bind(this),
         'note-toolbar:use': this.handleUse.bind(this)
     };
 
@@ -324,7 +325,7 @@ export default class CliHandlers {
             const icon = getIcon(args.icon);
             if (!icon) return t('cli.error-invalid-icon', { iconId: args.icon });
         }
-        const newToolbar = await this.ntb.settingsManager.newToolbar(args.name, args.desc, args.icon);
+        const newToolbar = await this.ntb.settingsManager.newToolbar(args.name, args.desc, args.icon, args.category);
         return t('cli.success-toolbar-created', { toolbar: newToolbar.name });
     }
 
@@ -495,13 +496,15 @@ export default class CliHandlers {
         
         if (!toolbars.length) return t('cli.no-toolbars');
 
-        type ToolbarSchema = 'name' | 'description' | 'uuid';
-        const schema: ToolbarSchema[] = verbose ? ['name', 'description', 'uuid'] : ['name'];
+        type ToolbarSchema = 'name' | 'description' | 'icon' | 'category' | 'uuid';
+        const schema: ToolbarSchema[] = verbose ? ['name', 'description', 'icon', 'category', 'uuid'] : ['name'];
 
         const rows = toolbars.map(tb => {
             const values: Record<ToolbarSchema, string> = { 
                 name: tb.name, 
                 description: tb.description || '', 
+                icon: tb.icon || '',
+                category: tb.category || '',
                 uuid: tb.uuid 
             };
             return schema.map(col => values[col]);
@@ -529,6 +532,39 @@ export default class CliHandlers {
                 ).join('\n');
             }
         }
+    }
+
+    async handleUpdateToolbar(args: CliData): Promise<string> {
+        const fields = ['name', 'desc', 'icon', 'category'] as const;
+        const provided = fields.filter(field => args[field] !== undefined);
+        if (!hasValue(args.toolbar)) return t('cli.error-toolbar-required');
+        const toolbar = this.ntb.settingsManager.getToolbar(args.toolbar);
+        if (!toolbar) return t('cli.error-invalid-toolbar', { toolbar: args.toolbar });
+        if (!provided.length) return t('cli.error-update-toolbar-field-required');
+        for (const field of provided) {
+            if (args[field] === 'true') return t('cli.error-flag-value-required', { flag: field });
+        }
+        const name = args.name?.trim();
+        if (args.name !== undefined && !name) return t('cli.error-toolbar-name-empty');
+        if (name) {
+            const existing = this.ntb.settingsManager.getToolbarByName(name);
+            if (existing && existing !== toolbar) {
+                return t('cli.error-toolbar-already-exists', { toolbar: name });
+            }
+        }
+        if (args.icon && !getIcon(args.icon)) return t('cli.error-invalid-icon', { iconId: args.icon });
+        await this.ntb.settingsManager.updateToolbarIdentity(toolbar, {
+            ...(args.name !== undefined ? { name } : {}),
+            ...(args.desc !== undefined ? { description: args.desc } : {}),
+            ...(args.icon !== undefined ? { icon: args.icon } : {}),
+            ...(args.category !== undefined ? { category: args.category } : {}),
+        });
+        const labels = { name: 'name', desc: 'description', icon: 'icon', category: 'category' };
+        return t('cli.success-toolbar-updated', {
+            toolbar: toolbar.name,
+            fields: provided.map(field => labels[field]).join(', '),
+            interpolation: { escapeValue: false },
+        });
     }
 
     async handleUse(args: CliData): Promise<string> {
