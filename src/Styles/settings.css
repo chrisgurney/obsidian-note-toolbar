@@ -115,6 +115,7 @@
 
     &.note-toolbar-setting-modal {
         background-color: transparent;
+        padding-top: var(--size-4-5);
         padding-bottom: var(--size-4-5);
         padding-inline-start: var(--size-4-5);
         padding-inline-end: var(--size-4-5);
@@ -123,8 +124,11 @@
             border: 1px solid var(--background-modifier-border);
         }
         .is-phone & {
-            padding-top: 0;
             padding-bottom: var(--size-4-12);
+        }
+        /* plain section headings match the collapsible containers' phone spacing */
+        .is-phone & > .setting-item-heading:not(.note-toolbar-setting-tbar-identity):not(.note-toolbar-setting-top-spacing) {
+            padding-top: calc(0.75em + 1.5em);
         }
         & .note-toolbar-setting-plugin-onboarding {
             margin-bottom: 0.75em;
