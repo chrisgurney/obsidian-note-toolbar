@@ -1686,11 +1686,19 @@ input[type="text"].note-toolbar-setting-error,
             }
         }
     }
-    /* no form outlines in the Edit item and Styles modals */
+    /* no form outlines or outer padding in the Edit item and Styles modals */
     .is-mobile &.note-toolbar-setting-item-modal, .is-mobile &.note-toolbar-setting-style-modal {
+        & .note-toolbar-setting-item {
+            border: none;
+            padding: 0;
+        }
         & .setting-group, & .setting-group .setting-items,
         & .note-toolbar-setting-item-link-advanced .setting-group {
             border: none;
+            padding: 0;
+        }
+        & .setting-group .setting-items > .setting-item {
+            padding-inline: 0;
         }
     }
     &.note-toolbar-copy-text-dialog, &.note-toolbar-share-dialog {
