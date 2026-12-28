@@ -768,6 +768,24 @@
                         border-radius: var(--input-radius);
                         box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
                     }
+                    &[aria-pressed="true"] {
+                        background-color: color-mix(in oklch, var(--interactive-accent) 15%, transparent);
+                        color: var(--interactive-accent);
+                        &:hover {
+                            background-color: color-mix(in oklch, var(--interactive-accent) 25%, transparent);
+                            color: var(--interactive-accent);
+                        }
+                    }
+                    &.note-toolbar-setting-hotkey {
+                        align-self: center;
+                        background-color: var(--background-modifier-hover);
+                        color: var(--text-muted);
+                        margin-inline-start: 0;
+                        padding: 2px 8px;
+                        &:hover {
+                            color: var(--text-normal);
+                        }
+                    }
                     & span:last-child {
                         font-size: var(--font-smaller);
                     }

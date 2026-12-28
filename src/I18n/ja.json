@@ -523,8 +523,8 @@
       "tooltip-view-tip": "このヒントを表示"
     },
     "hotkeys": {
-      "label-set": "",
       "label-settings": "",
+      "menu-set": "",
       "notice-open-settings": ""
     },
     "icon": {
