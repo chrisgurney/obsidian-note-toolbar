@@ -2,6 +2,8 @@
  * Settings 
  */
 .note-toolbar-setting-ui, .note-toolbar-setting-modal-container {
+    /* phone gap above section headings, container padding included */
+    --ntb-setting-section-gap: 1.5em;
     & .setting-group {
         & .setting-items {
             &:focus-within {
@@ -126,15 +128,9 @@
         .is-phone & {
             padding-bottom: var(--size-4-12);
         }
-        /* section headings use the tighter phone spacing */
-        .is-phone & > .setting-item-heading:not(.note-toolbar-setting-tbar-identity):not(.note-toolbar-setting-top-spacing),
-        .is-phone & .note-toolbar-setting-items-container .setting-item-heading,
-        .is-phone & .note-toolbar-setting-styles-container .setting-item-heading {
-            padding-top: 0.75em;
-        }
-        .is-phone & .note-toolbar-setting-items-container,
-        .is-phone & .note-toolbar-setting-styles-container {
-            padding-top: 0;
+        /* section headings use the shared phone spacing */
+        .is-phone & > .setting-item-heading:not(.note-toolbar-setting-tbar-identity):not(.note-toolbar-setting-top-spacing) {
+            padding-top: var(--ntb-setting-section-gap);
         }
         /* open ribbon options sit above the Command heading */
         & #ribbon-options-group[data-active="true"] {
@@ -151,8 +147,13 @@
 
     & .note-toolbar-setting-header-phone {
         .is-phone & {
-            padding-top: 2.25em
+            padding-top: var(--ntb-setting-section-gap);
         }
+    }
+
+    /* Display rules heading sits in a plain div */
+    .is-phone & > div:not([class]) > .setting-item-heading {
+        padding-top: var(--ntb-setting-section-gap);
     }
 
     & .note-toolbar-setting-items-button-container {
@@ -414,7 +415,7 @@
         /* collapsed header sits directly above the Items heading */
         &[aria-expanded="false"] ~ .note-toolbar-setting-items-container .setting-item-heading {
             .is-phone & {
-                padding-top: var(--size-4-4);
+                padding-top: calc(var(--ntb-setting-section-gap) - 0.75em);
             }
         }
     }
@@ -497,7 +498,7 @@
                 }
             }
             .is-phone & {
-                padding-top: 1.5em;
+                padding-top: calc(var(--ntb-setting-section-gap) - 0.75em);
             }
         }
         & #tbar-search {
