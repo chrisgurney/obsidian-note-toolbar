@@ -59,7 +59,7 @@ ntb.append('New text added to note.', {
 
 > **getProperty**: (`property`) => `string` \| `undefined`
 
-Gets the value of the given property in the active note.
+Gets the value of the given property in the active note. Capitalization doesn't matter.
 
 #### Parameters
 
@@ -141,7 +141,7 @@ new Notice(selected);
 
 > **setProperty**: (`property`, `value`) => `Promise`\<`void`\>
 
-Sets the given property's value in the active note. Set the property to `null` to remove it.
+Sets the given property's value in the active note. Set the property to `null` to remove it. Capitalization doesn't matter, and an existing property's capitalization doesn't change.
 
 Error behavior: does not throw. With no active note, it reports the error and returns.
 

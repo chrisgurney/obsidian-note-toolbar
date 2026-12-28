@@ -23,7 +23,7 @@
         "heading": "Rules"
       },
       "toolbars": {
-        "heading": "Create toolbars"
+        "heading": "Toolbars"
       }
     },
     "command": {
@@ -242,6 +242,9 @@
           },
           "icon": {
             "description": "Toolbar icon, from Lucide's icon set"
+          },
+          "category": {
+            "description": "Toolbar category in settings"
           }
         }
       },
@@ -261,6 +264,26 @@
       },
       "note-toolbar-status": {
         "description": "List toolbars that are visible (positioned) in the current view."
+      },
+      "note-toolbar-update-toolbar": {
+        "description": "Update a toolbar's name, description, icon, or category",
+        "flag": {
+          "toolbar": {
+            "description": "Toolbar to update (name or ID)"
+          },
+          "name": {
+            "description": "New toolbar name"
+          },
+          "desc": {
+            "description": "Toolbar description (empty value clears it)"
+          },
+          "icon": {
+            "description": "Toolbar icon, from Lucide's icon set (empty value clears it)"
+          },
+          "category": {
+            "description": "Toolbar category in settings (empty value clears it)"
+          }
+        }
       },
       "note-toolbar-use": {
         "description": "Use an item",

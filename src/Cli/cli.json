@@ -431,6 +431,10 @@
 				"icon": {
 					"available": "1.34",
 					"value": "<iconName>"
+				},
+				"category": {
+					"available": "1.37",
+					"value": "<category>"
 				}
 			}
 		},
@@ -462,6 +466,30 @@
 				"$after": [
 					"format"
 				]
+			}
+		},
+		"note-toolbar:update-toolbar": {
+			"available": "1.37",
+			"category": "toolbars",
+			"docs": "Updates a toolbar's name, description, icon, or category. Use an empty value to clear the description, icon, or category. Renaming a toolbar does not update `notetoolbar` properties in notes, which reference toolbars by name.",
+			"examples": "# Rename a toolbar and set its category\nnote-toolbar:update-toolbar toolbar=\"Formatting\" name=\"Format\" category=Tools\n\n# Clear a toolbar's description and category\nnote-toolbar:update-toolbar toolbar=\"Format\" desc=\"\" category=\"\"",
+			"flags": {
+				"toolbar": {
+					"value": "<nameOrId>",
+					"required": true
+				},
+				"name": {
+					"value": "<name>"
+				},
+				"desc": {
+					"value": "<description>"
+				},
+				"icon": {
+					"value": "<iconName>"
+				},
+				"category": {
+					"value": "<category>"
+				}
 			}
 		},
 		"note-toolbar:use": {

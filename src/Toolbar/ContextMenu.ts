@@ -6,7 +6,7 @@ import RulesModal from "Settings/UI/Modals/RulesModal";
 import ShareModal from "Settings/UI/Modals/ShareModal";
 import StyleModal from "Settings/UI/Modals/StyleModal";
 import ToolbarSettingsModal from "Settings/UI/Modals/ToolbarSettingsModal";
-import { isInstanceOf } from "Utils/Utils";
+import { isInstanceOf, isSamePropertyName } from "Utils/Utils";
 import { TbarData } from "./ToolbarRenderer";
 
 
@@ -286,7 +286,7 @@ export default class ContextMenu {
 			//
 
 			// (if filetype is markdown, and prop != 'tags' so we don't accidentally remove them)
-			if (!isFloatingToolbar && currentView?.getViewType() === 'markdown' && this.ntb.settings.toolbarProp !== 'tags') {
+			if (!isFloatingToolbar && currentView?.getViewType() === 'markdown' && !isSamePropertyName(this.ntb.settings.toolbarProp, 'tags')) {
 				contextMenu.addItem((item: MenuItem) => {
 					item
 						.setIcon('repeat')

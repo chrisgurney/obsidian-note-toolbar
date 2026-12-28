@@ -42,10 +42,12 @@ function makeToolbar(overrides: Partial<ToolbarSettings> = {}): ToolbarSettings 
 	};
 }
 
-function makeManager(toolbars: ToolbarSettings[]): { manager: SettingsManager, toolbars: ToolbarSettings[] } {
+function makeManager(toolbars: ToolbarSettings[]) {
 	const ntb = {
+		commands: { updateToolbarCommand: vi.fn() },
 		debug: vi.fn(),
-		settings: { toolbars },
+		ribbon: { get: vi.fn(() => undefined), update: vi.fn() },
+		settings: { icon: 'note-toolbar-pen-book', toolbars },
 		saveData: vi.fn(async () => undefined),
 		render: {
 			removeActive: vi.fn(),
@@ -53,7 +55,7 @@ function makeManager(toolbars: ToolbarSettings[]): { manager: SettingsManager, t
 			updatePhoneNavbarVisibility: vi.fn(),
 		},
 	};
-	return { manager: new SettingsManager(ntb as never), toolbars };
+	return { manager: new SettingsManager(ntb as never), ntb, toolbars };
 }
 
 describe('duplicateToolbar', () => {
@@ -101,5 +103,73 @@ describe('duplicateToolbar', () => {
 		const { manager: managerB, toolbars: toolbarsB } = makeManager([staleDefault]);
 		const uuidB = await managerB.duplicateToolbar(staleDefault);
 		expect(toolbarsB.find(t => t.uuid === uuidB)?.defaultItem).toBeNull();
+	});
+});
+
+describe('updateToolbarIdentity', () => {
+	it('renames, re-sorts, updates the command, and bumps updated', async () => {
+		const toolbar = makeToolbar({ name: 'Zebra' });
+		const other = makeToolbar({ uuid: 'a0000000-0000-4000-8000-000000000011', name: 'Middle' });
+		const { manager, ntb, toolbars } = makeManager([toolbar, other]);
+
+		await manager.updateToolbarIdentity(toolbar, { name: 'Alpha' });
+
+		expect(toolbars.map(t => t.name)).toEqual(['Alpha', 'Middle']);
+		expect(ntb.commands.updateToolbarCommand).toHaveBeenCalledWith(toolbar, false);
+		expect(toolbar.updated).not.toBe('2026-01-01T00:00:00.000Z');
+	});
+
+	it('clears description, icon, and category with empty values', async () => {
+		const toolbar = makeToolbar();
+		const { manager } = makeManager([toolbar]);
+
+		await manager.updateToolbarIdentity(toolbar, { description: '', icon: '', category: '' });
+
+		expect(toolbar.description).toBe('');
+		expect(toolbar.icon).toBe('');
+		expect(toolbar.category).toBeUndefined();
+	});
+
+	it('normalizes category casing against existing categories', async () => {
+		const toolbar = makeToolbar({ category: undefined });
+		const other = makeToolbar({ uuid: 'a0000000-0000-4000-8000-000000000011', category: 'Tools' });
+		const { manager } = makeManager([toolbar, other]);
+
+		await manager.updateToolbarIdentity(toolbar, { category: ' tools ' });
+
+		expect(toolbar.category).toBe('Tools');
+	});
+
+	it('leaves unprovided fields untouched', async () => {
+		const toolbar = makeToolbar();
+		const { manager } = makeManager([toolbar]);
+
+		await manager.updateToolbarIdentity(toolbar, { description: 'new' });
+
+		expect(toolbar.name).toBe('My toolbar');
+		expect(toolbar.icon).toBe('wrench');
+		expect(toolbar.category).toBe('Projects');
+	});
+
+	it('updates the ribbon item when the icon changes', async () => {
+		const toolbar = makeToolbar();
+		const { manager, ntb } = makeManager([toolbar]);
+		ntb.ribbon.get.mockReturnValue({ uuid: toolbar.uuid } as never);
+
+		await manager.updateToolbarIdentity(toolbar, { icon: '' });
+
+		expect(ntb.ribbon.update).toHaveBeenCalledWith(
+			expect.objectContaining({ uuid: toolbar.uuid, icon: 'note-toolbar-pen-book' }));
+	});
+});
+
+describe('newToolbar', () => {
+	it('sets a normalized category', async () => {
+		const other = makeToolbar({ category: 'Tools' });
+		const { manager } = makeManager([other]);
+
+		const toolbar = await manager.newToolbar('New', 'desc', 'star', ' tools ');
+
+		expect(toolbar.category).toBe('Tools');
 	});
 });

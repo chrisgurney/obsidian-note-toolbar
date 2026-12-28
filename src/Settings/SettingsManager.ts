@@ -1,6 +1,6 @@
 import { COMMAND_PREFIX_ITEM, COMMAND_PREFIX_TBAR, DEFAULT_ITEM_SETTINGS, DEFAULT_SETTINGS, ItemType, LocalVar, NONE_TOOLBAR, NONE_TOOLBAR_ID, NoteToolbarSettings, PositionType, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import { confirmWithModal } from "Settings/UI/Modals/ConfirmModal";
-import { getDefaultItemIcon, getUUID, isUuid } from "Utils/Utils";
+import { getDefaultItemIcon, getToolbarCategories, getUUID, isUuid, normalizeToolbarCategory } from "Utils/Utils";
 import NoteToolbarPlugin from "main";
 import { normalizePath, Notice, Platform } from "obsidian";
 import { PLUGIN_VERSION, SETTINGS_VERSION } from "version";
@@ -314,10 +314,12 @@ export default class SettingsManager {
 	public async newToolbar(
 		name: string = t('setting.toolbars.new-tbar-name'),
 		description?: string, 
-		icon?: string
+		icon?: string,
+		category?: string
 	): Promise<ToolbarSettings> {
 		const newToolbar = {
 			uuid: getUUID(),
+			category: category ? normalizeToolbarCategory(category, getToolbarCategories(this.ntb.settings.toolbars)) : undefined,
 			commandPosition: PositionType.Floating,
 			customClasses: "",
 			defaultItem: null,
@@ -336,6 +338,32 @@ export default class SettingsManager {
 		} as ToolbarSettings;
 		await this.addToolbar(newToolbar);
 		return newToolbar;
+	}
+
+	/** Updates a toolbar's identity fields and their side effects. */
+	public async updateToolbarIdentity(
+		toolbar: ToolbarSettings,
+		identity: { name?: string, description?: string, icon?: string, category?: string }
+	): Promise<void> {
+		if (identity.name !== undefined) {
+			toolbar.name = identity.name;
+			this.ntb.settings.toolbars.sort((a, b) => a.name.localeCompare(b.name));
+			if (toolbar.hasCommand) this.ntb.commands.updateToolbarCommand(toolbar, false);
+		}
+		if (identity.description !== undefined) toolbar.description = identity.description;
+		if (identity.icon !== undefined) {
+			toolbar.icon = identity.icon;
+			const ribbonItem = this.ntb.ribbon.get(toolbar.uuid);
+			if (ribbonItem !== undefined) {
+				this.ntb.ribbon.update({ ...ribbonItem, icon: toolbar.icon || this.ntb.settings.icon } as typeof ribbonItem);
+			}
+		}
+		if ('category' in identity) {
+			toolbar.category = normalizeToolbarCategory(
+				identity.category ?? '', getToolbarCategories(this.ntb.settings.toolbars));
+		}
+		toolbar.updated = new Date().toISOString();
+		await this.save();
 	}
 
 	/**

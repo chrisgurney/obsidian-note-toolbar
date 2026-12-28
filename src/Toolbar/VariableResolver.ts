@@ -1,6 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { TFile, FileSystemAdapter } from "obsidian";
 import { ErrorBehavior, ItemType, ScriptContext, ToolbarSettings } from "Settings/NoteToolbarSettings";
+import { getPropertyValue } from "Utils/Utils";
 
 export interface SimpleVariable {
 	name: string;
@@ -152,11 +153,12 @@ export default class VariableResolver {
 		// replace any variable of format {{prop_KEY}} with the value of the frontmatter dictionary with key = KEY
 		s = s.replace(/{{\s*(encode:)?\s*prop_(.*?)\s*}}/g, (_match, encode: string, p1: string) => {
 			const key = p1.trim();
-			if (frontmatter && frontmatter[key] !== undefined && frontmatter[key] !== null) {
+			const value = getPropertyValue(frontmatter, key) as string | string[] | number | boolean | null | undefined;
+			if (value !== undefined && value !== null) {
 				// regex to remove [[ and ]] and any alias (bug #75), in case an internal link was passed
 				const linkWrap = /\[\[([^|\]]+)(?:\|[^\]]*)?\]\]/g;
 				// handle the case where the prop might be a list, and convert numbers to strings
-				let fm = Array.isArray(frontmatter[key]) ? frontmatter[key].join(',') : String(frontmatter[key]);
+				let fm = Array.isArray(value) ? value.join(',') : String(value);
 				fm = fm ? fm.replace(linkWrap, '$1') : '';
 				// FIXME: should this be returning here? or just updating the string?
 				return encode ? encodeURIComponent(fm) : fm;

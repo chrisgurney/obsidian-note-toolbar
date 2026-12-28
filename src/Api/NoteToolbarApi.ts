@@ -5,7 +5,7 @@ import * as Obsidian from "obsidian";
 import { App, Menu, MenuItem, Modal, normalizePath, Notice, TAbstractFile, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { ErrorBehavior, LocalVar, PositionType, t, TranslationKey } from "Settings/NoteToolbarSettings";
 import { exportToCalloutById } from "Utils/ImportExport";
-import { putFocusInMenu } from "Utils/Utils";
+import { getPropertyValue, isSamePropertyName, putFocusInMenu, setPropertyValue } from "Utils/Utils";
 import INoteToolbarApi, { AppendOptions, GetSelectionOptions, NtbFileSuggesterOptions, NtbMenuItem, NtbMenuOptions, NtbModalOptions, NtbPromptOptions, NtbSidebarOptions, NtbSuggesterOptions, NtbToolbarOptions } from "./INoteToolbarApi";
 import Item from "./Item";
 import { IToolbar } from "./IToolbar";
@@ -216,7 +216,7 @@ export default class NoteToolbarApi<T> implements INoteToolbarApi<T> {
         const activeFile = this.ntb.app.workspace.getActiveFile();
         if (activeFile) {
             const frontmatter = activeFile ? this.ntb.app.metadataCache.getFileCache(activeFile)?.frontmatter : undefined;
-            return frontmatter ? frontmatter[property] as string | undefined : undefined;
+            return getPropertyValue(frontmatter, property) as string | undefined;
         }
         return undefined;
     }
@@ -401,9 +401,9 @@ export default class NoteToolbarApi<T> implements INoteToolbarApi<T> {
             return;
         }
         await this.ntb.app.fileManager.processFrontMatter(activeFile, (frontmatter: Record<string, unknown>) => {
-            (value === null) ? delete frontmatter[property] : frontmatter[property] = value;
+            setPropertyValue(frontmatter, property, value);
             // update the toolbar immediately
-            if (property === this.ntb.settings.toolbarProp) {
+            if (isSamePropertyName(property, this.ntb.settings.toolbarProp)) {
                 void this.ntb.listeners.metadata.renderToolbar(activeFile, frontmatter);
             }
         });
