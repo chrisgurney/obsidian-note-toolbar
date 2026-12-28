@@ -8,7 +8,9 @@ interface UiSettings {
     approveLabel: string,
     denyLabel: string,
     /** If true, uses the warning button. */
-    warning?: boolean
+    warning?: boolean,
+    /** If true, styles the prompt as a Gallery prompt. */
+    isGalleryPrompt?: boolean
 };
 
 export async function confirmWithModal(app: App, uiSettings: UiSettings): Promise<boolean> {
@@ -28,7 +30,8 @@ export default class ConfirmModal extends Modal {
 
 	constructor(public app: App, uiSettings: UiSettings) {
         super(app);
-        this.modalEl.addClass('note-toolbar-setting-confirm-dialog', 'note-toolbar-setting-mini-dialog'); 
+        this.modalEl.addClass('note-toolbar-setting-confirm-dialog', 'note-toolbar-setting-mini-dialog');
+        if (uiSettings.isGalleryPrompt) this.modalEl.addClass('note-toolbar-gallery-prompt');
         this.uiSettings = uiSettings;
     }
 

@@ -31,9 +31,11 @@ export default class ToolbarSuggestModal extends SuggestModal<ToolbarSettings> {
         this.modalEl.addClass("note-toolbar-setting-item-suggester-dialog");
 
         this.setPlaceholder(
-            showNewOption 
-                ? t('setting.toolbar-suggest-modal.placeholder-add') 
-                : t('setting.toolbar-suggest-modal.placeholder'));
+            showNewOption
+                ? t('setting.toolbar-suggest-modal.placeholder-add')
+                : showSwapUi
+                    ? t('setting.toolbar-suggest-modal.placeholder-swap')
+                    : t('setting.toolbar-suggest-modal.placeholder'));
 
         const instructions = [];
         instructions.push(

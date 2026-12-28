@@ -115,6 +115,7 @@
 
     &.note-toolbar-setting-modal {
         background-color: transparent;
+        padding-top: var(--size-4-5);
         padding-bottom: var(--size-4-5);
         padding-inline-start: var(--size-4-5);
         padding-inline-end: var(--size-4-5);
@@ -123,8 +124,21 @@
             border: 1px solid var(--background-modifier-border);
         }
         .is-phone & {
-            padding-top: 0;
             padding-bottom: var(--size-4-12);
+        }
+        /* section headings use the tighter phone spacing */
+        .is-phone & > .setting-item-heading:not(.note-toolbar-setting-tbar-identity):not(.note-toolbar-setting-top-spacing),
+        .is-phone & .note-toolbar-setting-items-container .setting-item-heading,
+        .is-phone & .note-toolbar-setting-styles-container .setting-item-heading {
+            padding-top: 0.75em;
+        }
+        .is-phone & .note-toolbar-setting-items-container,
+        .is-phone & .note-toolbar-setting-styles-container {
+            padding-top: 0;
+        }
+        /* open ribbon options sit above the Command heading */
+        & #ribbon-options-group[data-active="true"] {
+            margin-bottom: 0.75em;
         }
         & .note-toolbar-setting-plugin-onboarding {
             margin-bottom: 0.75em;
@@ -468,7 +482,8 @@
     & .note-toolbar-setting-contexts-container,
     & .note-toolbar-setting-items-container,
     & .note-toolbar-setting-navbar-container,
-    & .note-toolbar-setting-rules-container {
+    & .note-toolbar-setting-rules-container,
+    & .note-toolbar-setting-styles-container {
         padding-top: 0.75em;
         & .setting-item-heading {
             flex-direction: row;
@@ -523,6 +538,10 @@
             & .setting-item-heading {
                 margin-bottom: 0.75em;
             }
+            & .note-toolbar-setting-items-header {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
         }
     }
 
@@ -550,7 +569,8 @@
     & .note-toolbar-setting-app-toolbars-container,
     & .note-toolbar-setting-callout-container,
     & .note-toolbar-setting-contexts-container,
-    & .note-toolbar-setting-navbar-container {
+    & .note-toolbar-setting-navbar-container,
+    & .note-toolbar-setting-styles-container {
         &[data-active="true"] {
             margin-bottom: 0.75em;
         }
@@ -1631,6 +1651,22 @@ input[type="text"].note-toolbar-setting-error,
 
 .note-toolbar-setting-confirm-dialog-note {
     font-size: var(--font-ui-small);
+}
+
+.is-mobile .note-toolbar-gallery-prompt {
+    & .modal-title, & .modal-content {
+        text-align: center;
+    }
+    & .note-toolbar-setting-confirm-dialog-buttons button {
+        flex: 1;
+    }
+    & .note-toolbar-setting-link-text {
+        display: none;
+    }
+    & .note-toolbar-setting-link-button {
+        flex: 1;
+        justify-content: center;
+    }
 }
 
 .note-toolbar-setting-modal-container {

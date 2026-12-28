@@ -638,7 +638,8 @@ export default class SettingsUIUtils {
 							t('gallery.label-additional-title', { item: selectedItem.tooltip }), 
 							t('gallery.label-additional-description'),
 							URLS.GH_USER_GUIDE + '/Additional-Gallery-items', 
-							t('gallery.label-additional-cta')
+							t('gallery.label-additional-cta'),
+							true
 						);
 						messageModal.open();
 						return;
@@ -704,7 +705,7 @@ export default class SettingsUIUtils {
 	 * @param items
 	 * @returns true if the user confirmed, false if they cancelled
 	 */
-	async openScriptPrompt(items: ToolbarItemSettings[]): Promise<boolean> {
+	async openScriptPrompt(items: ToolbarItemSettings[], isGalleryPrompt: boolean = false): Promise<boolean> {
 		const isScript = items.some(item =>
 			[ItemType.Dataview, ItemType.JavaScript, ItemType.JsEngine, ItemType.Templater].includes(item.linkAttr.type)
 		);
@@ -718,7 +719,8 @@ export default class SettingsUIUtils {
 						t('setting.add-item.label-confirm-scripting', { count: items.length }) + '\n\n' 
 						+ t('setting.add-item.label-confirm-scripting-description'),
 					approveLabel: t('setting.button-enable'),
-					denyLabel: t('setting.button-cancel')
+					denyLabel: t('setting.button-cancel'),
+					isGalleryPrompt: isGalleryPrompt
 				}
 			);
 			

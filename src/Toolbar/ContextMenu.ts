@@ -48,7 +48,7 @@ export default class ContextMenu {
 			if (Platform.isPhone) {
 				contextMenu.addItem((item: MenuItem) => {
 					item
-						.setTitle(toolbarSettings.name)
+						.setTitle(t('plugin.note-toolbar'))
 						.setIsLabel(true)
 				});
 			}

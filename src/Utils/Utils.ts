@@ -510,6 +510,16 @@ export function getCommandIcon(): string {
 }
 
 /**
+ * Default styles for a newly created toolbar.
+ * @returns style ids for the current platform
+ */
+export function getNewToolbarDefaultStyles(): string[] {
+	// glass replaces border on Apple platforms
+	const isApplePlatform = Platform.isMacOS || Platform.isIosApp;
+	return [isApplePlatform ? DefaultStyleType.Glass : DefaultStyleType.Border, DefaultStyleType.Even, DefaultStyleType.Sticky];
+}
+
+/**
  * Default icon for a newly created item of the given type.
  * @param itemType ItemType to get the default icon for
  * @returns icon id, or empty string for no default
