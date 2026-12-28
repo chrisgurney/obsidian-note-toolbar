@@ -87,7 +87,7 @@ export default class CommandManager {
     getCommandFor(toolbarOrItem: ToolbarItemSettings | ToolbarSettings): Command | undefined {
         const prefix = ('items' in toolbarOrItem) ? COMMAND_PREFIX_TBAR : COMMAND_PREFIX_ITEM;
         const commandId = `${this.ntb.manifest.id}:${prefix}${toolbarOrItem.uuid}`;
-        return this.ntb.app.commands.commands[commandId];
+        return this.ntb.app.commands?.commands?.[commandId];
     }
 
     /**

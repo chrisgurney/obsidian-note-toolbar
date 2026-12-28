@@ -261,7 +261,7 @@ export default class ToolbarItemUi {
                         .setIcon(getCommandIcon())
                         .setTooltip(toolbarItem.hasCommand ? t('setting.use-item-command.name-remove') : t('setting.use-item-command.name-add'))
                         .onClick(async () => this.handleItemCommandToggle(toolbarItem));
-                    btn.buttonEl.setAttribute('aria-pressed', toolbarItem.hasCommand.toString());
+                    btn.buttonEl.setAttribute('aria-pressed', (toolbarItem.hasCommand ?? false).toString());
                 });
 
             if (hotkey && itemCommand) {
