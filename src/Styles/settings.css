@@ -136,6 +136,10 @@
         .is-phone & .note-toolbar-setting-styles-container {
             padding-top: 0;
         }
+        /* open ribbon options sit above the Command heading */
+        & #ribbon-options-group[data-active="true"] {
+            margin-bottom: 0.75em;
+        }
         & .note-toolbar-setting-plugin-onboarding {
             margin-bottom: 0.75em;
             flex-wrap: wrap;
