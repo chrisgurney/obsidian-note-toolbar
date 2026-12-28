@@ -524,6 +524,9 @@
             & .setting-item-heading {
                 margin-bottom: 0.75em;
             }
+            & .note-toolbar-setting-items-header {
+                border-bottom: none;
+            }
         }
     }
 
