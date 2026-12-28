@@ -648,7 +648,7 @@
         &.note-toolbar-item-visibility-indicator {
             padding-inline: var(--size-4-2);
             & svg {
-            color: var(--interactive-accent);
+            color: var(--text-normal);
             }
         }
     }
@@ -997,7 +997,7 @@
 }
 
 .note-toolbar-setting-state-active svg {
-    color: var(--interactive-accent);
+    color: var(--text-normal);
 }
 
 .note-toolbar-setting-item-preview-icon:empty {
