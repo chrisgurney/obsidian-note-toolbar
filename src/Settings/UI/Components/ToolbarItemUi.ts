@@ -531,6 +531,19 @@ export default class ToolbarItemUi {
             const itemCommand = toolbarItem.hasCommand ? this.ntb.commands.getCommandFor(toolbarItem) : undefined;
             if (itemCommand) {
 
+                // set hotkey, when none is set
+                if (!Platform.isPhone && !this.ntb.hotkeys.getHotkeyText(itemCommand)) {
+                    menu.addItem((menuItem: MenuItem) => {
+                        menuItem
+                            .setTitle(t('setting.hotkeys.menu-set'))
+                            .setIcon('keyboard')
+                            .onClick(() => {
+                                this.parent.close();
+                                this.ntb.commands.openHotkeySettings(itemCommand.name);
+                            });
+                    });
+                }
+
                 // copy item command URI
                 menu.addItem((menuItem: MenuItem) => {
                     menuItem
@@ -544,19 +557,6 @@ export default class ToolbarItemUi {
                             copyTextModal.open();
                         });
                 });
-
-                // set hotkey, when none is set
-                if (!Platform.isPhone && !this.ntb.hotkeys.getHotkeyText(itemCommand)) {
-                    menu.addItem((menuItem: MenuItem) => {
-                        menuItem
-                            .setTitle(t('setting.hotkeys.menu-set'))
-                            .setIcon('keyboard')
-                            .onClick(() => {
-                                this.parent.close();
-                                this.ntb.commands.openHotkeySettings(itemCommand.name);
-                            });
-                    });
-                }
 
             }
 
