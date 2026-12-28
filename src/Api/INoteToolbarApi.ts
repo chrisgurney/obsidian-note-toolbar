@@ -162,7 +162,7 @@ export default interface INoteToolbarApi<T> {
     getItem: (id: string) => IItem | undefined;
 
     /**
-     * Gets the value of the given property in the active note. Property names match case-insensitively.
+     * Gets the value of the given property in the active note. Capitalization doesn't matter.
      * 
      * @param property The property to get the frontmatter for.
      * @returns The frontmatter value for the given property, or `undefined` if it does not exist.

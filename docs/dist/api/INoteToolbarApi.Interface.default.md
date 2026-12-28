@@ -59,7 +59,7 @@ ntb.append('New text added to note.', {
 
 > **getProperty**: (`property`) => `string` \| `undefined`
 
-Gets the value of the given property in the active note. Property names match case-insensitively.
+Gets the value of the given property in the active note. Capitalization doesn't matter.
 
 #### Parameters
 
