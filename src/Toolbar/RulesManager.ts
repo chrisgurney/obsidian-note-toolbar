@@ -1,7 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { FrontMatterCache, ItemView, MarkdownView, Platform, TFile } from "obsidian";
 import { RULE_OPERANDS, RULE_VALUE_TYPE_OTHER, Rule, RuleCondition, RuleConjunction, RuleField, RuleMatchType, RuleOperator, RuleValueEditor, ToolbarSettings, t } from "Settings/NoteToolbarSettings";
-import { getUUID } from "Utils/Utils";
+import { getPropertyValue, getUUID, isSamePropertyName, resolvePropertyKey } from "Utils/Utils";
 
 export default class RulesManager {
     
@@ -118,10 +118,10 @@ export default class RulesManager {
 	 * @returns property value (the first value if it's a list type) or undefined.
 	 */
 	public getToolbarNameFromProps(frontmatter: FrontMatterCache | undefined): string | undefined {
-		const propValue = frontmatter?.[this.ntb.settings.toolbarProp] as string | string[];
+		const propValue = getPropertyValue(frontmatter, this.ntb.settings.toolbarProp) as string | string[];
 		if (Array.isArray(propValue)) {
 			// if we're checking tags, make sure what's returned is a toolbar
-			if (this.ntb.settings.toolbarProp === 'tags') {
+			if (isSamePropertyName(this.ntb.settings.toolbarProp, 'tags')) {
                 return propValue.find(value =>
                     this.ntb.settings.toolbars.some(tbar =>
                         tbar.name === value || tbar.uuid === value
@@ -527,7 +527,7 @@ export default class RulesManager {
     private matchesTagsCondition(condition: RuleCondition, file: TFile): boolean {
         const fileCache = this.ntb.app.metadataCache.getFileCache(file);
         if (!fileCache) return false;
-        const fileTags = fileCache.frontmatter?.tags as string[] | undefined;
+        const fileTags = getPropertyValue(fileCache.frontmatter, 'tags') as string[] | undefined;
         if (!fileTags) return false;
 
         switch (condition.operator) {
@@ -580,7 +580,7 @@ export default class RulesManager {
         if (!activeFile) {
             return undefined;
         }
-        return this.ntb.app.metadataCache.getFileCache(activeFile)?.frontmatter?.[property];
+        return getPropertyValue(this.ntb.app.metadataCache.getFileCache(activeFile)?.frontmatter, property);
     }
 
     /**
@@ -594,7 +594,7 @@ export default class RulesManager {
             return false;
         }
         const frontmatter = this.ntb.app.metadataCache.getFileCache(activeFile)?.frontmatter;
-        return frontmatter !== undefined && property in frontmatter;
+        return resolvePropertyKey(frontmatter, property) !== undefined;
     }
 
 }
