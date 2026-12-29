@@ -1753,7 +1753,7 @@ export default class ToolbarRenderer {
 	removeDuplicates() {
 		if (!Platform.isPhone) return;
 		const seen = new Set<string>();
-		[...this.ntb.el.getAllToolbarEl()].reverse().forEach(el => {
+		this.ntb.el.getAllToolbarEl().forEach(el => {
 			if (seen.has(el.id)) el.remove();
 			else seen.add(el.id);
 		});
