@@ -6,7 +6,8 @@
     --ntb-setting-section-gap: 1.5em;
     & .setting-group {
         & .setting-items {
-            &:focus-within {
+            /* keyboard cue only; touch focus leaves the ring stuck on */
+            body:not(.is-mobile) &:focus-within {
                 box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
             }
         }
