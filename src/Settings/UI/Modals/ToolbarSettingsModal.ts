@@ -156,7 +156,7 @@ export default class ToolbarSettingsModal extends Modal {
 		this.ntb.adapters.checkPlugins();
 
 		const settingsDiv = createDiv();
-		settingsDiv.className = "note-toolbar-setting-modal note-toolbar-setting-ui";
+		settingsDiv.className = "vertical-tab-content note-toolbar-setting-modal note-toolbar-setting-ui";
 
 		// show onboarding message once
 		const onboardingId = 'new-toolbar-mapping';
