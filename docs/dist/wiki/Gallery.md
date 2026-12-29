@@ -1,3 +1,5 @@
+<!-- Generated from docs/wiki/Gallery.md in the main repo. Edit there, not in the wiki. -->
+
 The **Note Toolbar Gallery** is a curated list of 130+ items that can be added to your toolbars _in just a couple clicks_. The gallery includes pre-made items that use Obsidian's commands, but also plenty of helpful tools that Obsidian does not provide out of the box. On phones, Obsidian's bottom bar, editor toolbar, and formatting keyboard cover some of the simpler items below; the rest add links, menus, scripts, and actions that change with the note.
 
 <img src="https://raw.githubusercontent.com/chrisgurney/obsidian-note-toolbar/refs/heads/master/docs/images/gallery.png" width="700"/>

@@ -1,3 +1,5 @@
+<!-- Generated from docs/wiki/Note-Toolbar-Features.md in the main repo. Edit there, not in the wiki. -->
+
 Note Toolbar adds customizable toolbars to notes and other parts of Obsidian. Users build toolbars from items (commands, links, scripts, menus), control where each toolbar appears with display rules, and style them per platform (desktop, phone, tablet). It works on desktop and mobile. Configuration lives in the plugin's settings (`data.json` in the vault's config folder); toolbars can also be embedded directly in notes as [Note Toolbar Callouts](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/Note-Toolbar-Callouts).
 
 > This page describes Note Toolbar **v1.35.x**. Items marked *in development* or *planned* are not in the released plugin.
