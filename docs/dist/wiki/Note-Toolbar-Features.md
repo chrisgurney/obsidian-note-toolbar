@@ -8,7 +8,7 @@ Each toolbar has a **Position**, set separately for desktop and mobile. See [[Po
 
 | Position | Behavior |
 | --- | --- |
-| Top navigation (id: `tabbar`, v1.26+) | A toolbar button at the top of the editor, next to the Reading/Preview and File menu buttons. |
+| Top navigation (id: `tabbar`, v1.26+) | A toolbar button at the top of the editor, next to the Reading/Preview and File menu buttons. On phones with Obsidian's native interface on, it renders at the top of the note instead. |
 | Top (fixed) (id: `top`) | Fixed to the top of the editor, above the note title, regardless of scroll. |
 | Below Properties (id: `props`) | Below the note's Properties. Not shown in Source mode; in non-Markdown files it falls back to the top. Can be made sticky on scroll with the `sticky` style. |
 | Bottom (id: `bottom`) | Fixed to the bottom of the editor window. |
@@ -18,7 +18,7 @@ Each toolbar has a **Position**, set separately for desktop and mobile. See [[Po
 Toolbars also surface in other parts of the app, configured under [[Toolbars within the app]]:
 
 - **Ribbon** (v1.34+, desktop and mobile): access individual toolbars and toolbar items.
-- **Navigation bar** on phones, including a Note Toolbar button for switching toolbars.
+- **Obsidian's bottom bar and editor toolbar** on phones: add a Note Toolbar command (e.g. `Quick tools (for current toolbar)`) under **Settings → Interface → Navigation** or **Settings → Interface → Editor toolbar**. Note Toolbar's own navigation bar overrides only apply with Obsidian's native interface off.
 - **New tab view**: show a toolbar on new tabs, or replace the view entirely with a toolbar as a launchpad. Also works with the Home Tab and Beautitab plugins.
 - **Selected text** (v1.26+): a toolbar appears when text is selected; `Esc` closes it; the `{{selection}}` variable holds the selected text.
 - **Editor menu** (desktop only, v1.26.07+): a toolbar can completely replace the right-click Editor menu, shown as a menu or as a toolbar.
