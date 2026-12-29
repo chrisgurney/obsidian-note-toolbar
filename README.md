@@ -175,7 +175,7 @@ Once enabled, open Note Toolbar's settings:
 4. Exit settings, and _open a note_.
 5. Add a `notetoolbar` property. Set it to the name of your toolbar.
 
-If you want your toolbar to show _without_ using a property, add a rule to show it for a folder (like wherever your Daily Notes are stored) to your new toolbar.
+If you want your toolbar to show _without_ using a property, add a rule to show it for a folder (like wherever your Daily Notes are stored).
 
 ## Example
 
