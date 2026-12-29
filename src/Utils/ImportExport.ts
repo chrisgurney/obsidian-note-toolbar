@@ -1,7 +1,7 @@
 import NoteToolbarPlugin from "main";
 import { getIcon, Notice, TFile, TFolder } from "obsidian";
 import { DEFAULT_ITEM_VISIBILITY_SETTINGS, DEFAULT_STYLE_OPTIONS, ErrorBehavior, ExportSettings, ItemType, MOBILE_STYLE_OPTIONS, PositionType, SCRIPT_ATTRIBUTE_MAP, ScriptConfig, ScriptContext, t, ToolbarItemSettings, ToolbarSettings, Visibility } from "Settings/NoteToolbarSettings";
-import { getUUID } from "./Utils";
+import { getNewToolbarDefaultStyles, getUUID } from "./Utils";
 
 const toIconizeFormat = (s: string) => 
     `:Li${s.replace(/^lucide-/, '')
@@ -361,7 +361,7 @@ export function importFromCallout(
             commandPosition: PositionType.Floating,
             customClasses: '',
             defaultItem: null,
-            defaultStyles: ['border', 'even', 'sticky'],
+            defaultStyles: getNewToolbarDefaultStyles(),
             hasCommand: false,
             items: [],
             mobileStyles: [],

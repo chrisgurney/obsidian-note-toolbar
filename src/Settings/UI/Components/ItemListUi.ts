@@ -2,7 +2,7 @@ import NoteToolbarPlugin from "main";
 import { getIcon, Platform, setIcon, Setting, setTooltip } from "obsidian";
 import { ItemType, SettingFieldItemMap, t, ToolbarItemSettings, ToolbarSettings } from "Settings/NoteToolbarSettings";
 import Sortable from "sortablejs";
-import { arraymove, isInstanceOf, moveElement } from "Utils/Utils";
+import { arraymove, getCommandIcon, isInstanceOf, moveElement } from "Utils/Utils";
 import { importFromModal } from "../Modals/ImportModal";
 import ItemModal from "../Modals/ItemModal";
 import ToolbarSettingsModal, { SettingsAttr } from "../Modals/ToolbarSettingsModal";
@@ -18,10 +18,12 @@ const enum ItemFormComponent {
     Tooltip = 'tooltip',
 }
 
+// remembered across modal opens, reset on reload
+let isItemListOpen = true;
+
 export default class ItemListUi {
 
     private itemListIdCounter: number = 0;
-    private itemListOpen: boolean = true;
 
     constructor(
         private ntb: NoteToolbarPlugin,
@@ -36,19 +38,23 @@ export default class ItemListUi {
      */
     displayItemList(settingsDiv: HTMLElement) {
 
+        // the toggle only shows for long lists, so short lists always render open
+        const isOpen = isItemListOpen || this.toolbar.items.length <= 8;
+
         const itemsContainer = createDiv();
         itemsContainer.addClass('note-toolbar-setting-items-container');
-        itemsContainer.setAttribute(SettingsAttr.Active, this.itemListOpen.toString());
+        itemsContainer.setAttribute(SettingsAttr.Active, isOpen.toString());
 
         //
         // Heading + expand/collapse button
         //
 
         const itemsSetting = new Setting(itemsContainer)
-            .setName(t('setting.items.name'))
+            .setName(isOpen ? t('setting.items.name') : t('setting.items.name-with-count', { count: this.toolbar.items.length }))
             .setClass('note-toolbar-setting-items-header')
             .setHeading()
             .setDesc(learnMoreFr(t('setting.items.description'), 'Creating-toolbar-items'));
+        itemsSetting.settingEl.setAttribute('aria-expanded', isOpen.toString());
         
         itemsSetting
             .addExtraButton((cb) => {
@@ -428,7 +434,7 @@ export default class ItemListUi {
                     itemVisState === 'hidden' ? 'eye-off' :
                         itemVisState === 'mobile' ? 'monitor-off' :
                             itemVisState === 'desktop' ? 'note-toolbar-tablet-smartphone-off' :
-                                itemVisState === 'reading' ? 'book-open' : 'pencil'
+                                itemVisState === 'reading' ? 'book-open' : 'pen-line'
                 );
                 setTooltip(visibilityStatusEl, itemVisTooltip);
             }
@@ -442,10 +448,11 @@ export default class ItemListUi {
 	handleItemListToggle(settingsDiv: HTMLElement) {
 		const itemsContainer = settingsDiv.querySelector('.note-toolbar-setting-items-container');
 		if (itemsContainer) {
-			this.itemListOpen = !this.itemListOpen;
-			itemsContainer.setAttribute(SettingsAttr.Active, this.itemListOpen.toString());
+			isItemListOpen = !isItemListOpen;
+			itemsContainer.setAttribute(SettingsAttr.Active, isItemListOpen.toString());
+			itemsContainer.querySelector('.setting-item-heading')?.setAttribute('aria-expanded', isItemListOpen.toString());
 			const heading = itemsContainer.querySelector('.setting-item-heading .setting-item-name');
-			if (this.itemListOpen) heading?.setText(t('setting.items.name'))
+			if (isItemListOpen) heading?.setText(t('setting.items.name'))
                 else heading?.setText(t('setting.items.name-with-count', { count: this.toolbar.items.length }));
 		}
 	}
@@ -814,7 +821,7 @@ export function renderItemPreviewEl(
             else {
                 const commandIconEl = itemPreviewContent.createSpan();
                 commandIconEl.addClass('note-toolbar-setting-command-indicator');
-                setIcon(commandIconEl, 'terminal');
+                setIcon(commandIconEl, getCommandIcon());
                 setTooltip(commandIconEl, t('setting.use-item-command.tooltip-command-indicator', { command: itemCommand.name, interpolation: { escapeValue: false } }));
             }
         }

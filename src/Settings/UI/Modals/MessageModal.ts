@@ -13,9 +13,11 @@ export default class MessageModal extends Modal {
         private desc?: string,
         private link?: string,
         private cta?: string,
+        isGalleryPrompt: boolean = false,
     ) {
         super(ntb.app);
         this.modalEl.addClass('note-toolbar-link-dialog');
+        if (isGalleryPrompt) this.modalEl.addClass('note-toolbar-gallery-prompt');
     }
 
     public onOpen() {

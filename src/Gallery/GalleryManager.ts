@@ -86,7 +86,7 @@ export default class GalleryManager {
         }
 
         // prompt: confirm with user if they would like to enable scripting
-        const isScriptingEnabled = await this.ntb.settingsUtils.openScriptPrompt([galleryItem]);
+        const isScriptingEnabled = await this.ntb.settingsUtils.openScriptPrompt([galleryItem], true);
         if (!isScriptingEnabled) return;
 
         // prompts for certain item types
@@ -97,7 +97,8 @@ export default class GalleryManager {
 					t('gallery.label-additional-title', { item: galleryItem.tooltip }), 
 					t('gallery.label-additional-description'),
 					URLS.GH_USER_GUIDE + '/Additional-Gallery-items', 
-					t('gallery.label-additional-cta')
+					t('gallery.label-additional-cta'),
+					true
 				);
 				messageModal.open();
 				break;
@@ -116,7 +117,8 @@ export default class GalleryManager {
                             ? t('setting.add-item.label-confirm-plugin', { plugin: pluginName })
                             : t('setting.add-item.label-confirm-command', { commandId: galleryItem.linkAttr.commandId }),
                         approveLabel: t('setting.button-proceed'),
-                        denyLabel: t('setting.button-cancel')
+                        denyLabel: t('setting.button-cancel'),
+                        isGalleryPrompt: true
                     });
                     if (proceedWithoutCommand) await doNextStep();
                 }
@@ -134,7 +136,8 @@ export default class GalleryManager {
                             title: t('setting.add-item.title-confirm', { itemName: galleryItem.tooltip }),
                             questionLabel: t('setting.add-item.label-confirm-mobile-uri', { uri: galleryItem.link }),
                             approveLabel: t('setting.button-proceed'),
-                            denyLabel: t('setting.button-cancel')
+                            denyLabel: t('setting.button-cancel'),
+                            isGalleryPrompt: true
                         });
                         if (proceedWithFileUri) await doNextStep();
                     }
@@ -158,7 +161,7 @@ export default class GalleryManager {
         }
 
         // prompt for script items
-        await this.ntb.settingsUtils.openScriptPrompt(galleryItems);
+        await this.ntb.settingsUtils.openScriptPrompt(galleryItems, true);
 
         const toolbar = await this.ntb.settingsManager.newToolbar(toolbarName);
         const [newItems] = await this.addItemToToolbar(toolbar, galleryItems);

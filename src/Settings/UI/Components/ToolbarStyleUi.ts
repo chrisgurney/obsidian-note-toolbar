@@ -6,6 +6,9 @@ import ToolbarSettingsModal from "../Modals/ToolbarSettingsModal";
 import { isInstanceOf } from "Utils/Utils";
 import { getDisclaimersFr, getValueForKey, learnMoreFr } from "../Utils/SettingsUIUtils";
 
+// remembered across modal opens, reset on reload
+let isStylesSectionOpen = true;
+
 export default class ToolbarStyleUi {
 
     constructor(
@@ -21,14 +24,54 @@ export default class ToolbarStyleUi {
      */
     public displayStyleSetting(settingsDiv: HTMLElement) {
 
-        const heading = new Setting(settingsDiv)
+        const isToolbarModal = this.parent instanceof ToolbarSettingsModal;
+
+        // collapsible section in the Edit toolbar modal only
+        const sectionEl = isToolbarModal ? settingsDiv.createDiv('note-toolbar-setting-styles-container') : settingsDiv;
+        if (isToolbarModal) sectionEl.setAttribute('data-active', isStylesSectionOpen.toString());
+
+        const heading = new Setting(sectionEl)
             .setDesc(learnMoreFr(t('setting.styles.description'), 'Styling-toolbars'));
-        
-        if (this.parent instanceof ToolbarSettingsModal) {
+
+        if (isToolbarModal) {
             heading.setName(t('setting.styles.name')).setHeading();
+            heading.settingEl.setAttribute('aria-expanded', isStylesSectionOpen.toString());
+
+            const toggleSection = () => {
+                isStylesSectionOpen = !isStylesSectionOpen;
+                sectionEl.setAttribute('data-active', isStylesSectionOpen.toString());
+                heading.settingEl.setAttribute('aria-expanded', isStylesSectionOpen.toString());
+            };
+            this.ntb.registerDomEvent(heading.infoEl, 'click', (event) => {
+                // ignore the "Learn more" link
+                if (!(isInstanceOf(event.targetNode, HTMLElement) &&
+                    event.targetNode.matches('a.note-toolbar-setting-focussable-link'))) {
+                    toggleSection();
+                }
+            });
+            heading.infoEl.tabIndex = 0;
+            this.ntb.registerDomEvent(heading.infoEl, 'keydown', (event) => {
+                if (['Enter', ' '].includes(event.key) &&
+                    !(isInstanceOf(event.targetNode, HTMLElement) &&
+                        event.targetNode.matches('a.note-toolbar-setting-focussable-link'))) {
+                    event.preventDefault();
+                    toggleSection();
+                }
+            });
+            heading.addExtraButton((cb) => {
+                cb.setIcon('right-triangle')
+                    .setTooltip(t('setting.button-expand-collapse-tooltip'))
+                    .onClick(() => toggleSection());
+                cb.extraSettingsEl.addClass('note-toolbar-setting-item-expand');
+                this.ntb.settingsUtils.handleKeyClick(cb.extraSettingsEl);
+            });
         }
 
-        const styleGroup = new SettingGroup(settingsDiv);
+        const collapsibleEl = isToolbarModal
+            ? sectionEl.createDiv('note-toolbar-setting-items-collapsible-container')
+            : settingsDiv;
+
+        const styleGroup = new SettingGroup(collapsibleEl);
         styleGroup.listEl.addClass('note-toolbar-setting-styles-group');
 
         //
@@ -204,7 +247,7 @@ export default class ToolbarStyleUi {
                     }, 750)));
 
             // add message below about using custom styles
-            const styleSettingsMsg = settingsDiv.createDiv();
+            const styleSettingsMsg = collapsibleEl.createDiv();
             new Setting(styleSettingsMsg)
                 .setDesc(learnMoreFr(t('setting.styles.help'), 'Style-Settings-plugin-support'));
             customSetting.settingEl.insertAdjacentElement('afterend', styleSettingsMsg);

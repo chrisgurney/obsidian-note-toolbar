@@ -7,6 +7,7 @@ import { PLUGIN_VERSION, SETTINGS_VERSION } from "version";
 import SettingsMigrator from "./SettingsMigrator";
 import ToolbarSettingsModal from "./UI/Modals/ToolbarSettingsModal";
 import NoteToolbarSettingTab from "./UI/NoteToolbarSettingTab";
+import { getNewToolbarDefaultStyles } from "Utils/Utils";
 
 export default class SettingsManager {
 
@@ -323,7 +324,7 @@ export default class SettingsManager {
 			commandPosition: PositionType.Floating,
 			customClasses: "",
 			defaultItem: null,
-			defaultStyles: ["border", "even", "sticky"],
+			defaultStyles: getNewToolbarDefaultStyles(),
 			description: description ?? '',
 			hasCommand: false,
 			icon: icon ?? '',
