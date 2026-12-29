@@ -6,7 +6,9 @@
 
 **[English](/README.md) | [中文文档](https://github.com/chrisgurney/obsidian-note-toolbar/blob/master/README-ZH.md) | [日本語](https://github.com/chrisgurney/obsidian-note-toolbar/blob/master/README-JA.md)**
 
-The [Note Toolbar plugin](https://obsidian.md/plugins?id=note-toolbar) for [Obsidian](https://obsidian.md) lets you create context-aware toolbars for your notes, which can include commands, file and folder links, websites/URIs, menus, and scripts (Dataview, Templater, and JavaScript).
+The [Note Toolbar plugin](https://obsidian.md/plugins?id=note-toolbar) for [Obsidian](https://obsidian.md) lets you create context-aware toolbars for your notes. Different toolbars can show based on the note, folder, or properties, with items that link to commands, files and folders, websites/URIs, menus, and scripts (Dataview, Templater, and JavaScript). Toolbars can show inside your notes, or in parts of Obsidian, on desktop and mobile.
+
+Just want your favourite commands in Obsidian's bottom bar or editor toolbar? Obsidian's built-in customization covers that. Note Toolbar is for actions that change with the note. [See what makes Note Toolbar different](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/What-makes-Note-Toolbar-different-from-other-plugins%3F).
 
 > What's new? See the [Release Notes](https://github.com/chrisgurney/obsidian-note-toolbar/releases)
 > 
@@ -18,6 +20,7 @@ The [Note Toolbar plugin](https://obsidian.md/plugins?id=note-toolbar) for [Obsi
 
 - [Disclosures](#disclosures)
 - [Features](#features)
+- [Why Note Toolbar](#what-makes-note-toolbar-different)
 - [Installation](#installation)
 - [Getting Started](#getting-started-)
 - [Gallery](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/Gallery)
@@ -25,17 +28,21 @@ The [Note Toolbar plugin](https://obsidian.md/plugins?id=note-toolbar) for [Obsi
 
 ## Screenshots
 
-*Toolbars can stick to the top on scroll:*
+*A Daily Notes toolbar below the Properties section. Toolbars can stick to the top on scroll:*
 
-<img width="600" src="./docs/images/note_toolbar_demo.gif" title="Toolbars can stick to the top on scroll"/>
+<img width="600" src="./docs/images/note_toolbar_demo.gif" title="A Daily Notes toolbar below the Properties section, sticking to the top on scroll"/>
 
 *Have a toolbar appear when text is selected:*
 
 <img width="600" src="./docs/images/demo_text_toolbar.gif" title="Have a toolbar appear when text is selected"/>
 
-*More options on mobile:*
+*Place toolbars anywhere within your notes with callouts:*
 
-<img width="800" src="./docs/images/mobile_options.png" title="Mobile options for accessing the toolbar"/>
+<img width="600" src="./docs/images/callout_examples_nomarkup.png" title="Toolbars placed within notes with callouts"/>
+
+*Open the current note's toolbar from the tab bar:*
+
+<img width="600" src="./docs/images/demo_pos_tabbar.png" title="Open the current note's toolbar from the tab bar"/>
 
 ## Disclosures
 
@@ -97,6 +104,17 @@ _🏆 Runner up in the Obsidian Gems of the Year 2024: New plugins category._
 - The [Note Toolbar CLI](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/Note-Toolbar-CLI) provides command-line access to create Note Toolbar toolbars and items, using Obsidian's CLI.
 - The [Note Toolbar API](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/Note-Toolbar-API) provides toolbar access, and the ability to show UI (suggesters, prompts, menus, and modals). The latter enables Dataview JS, JS Engine, or Templater scripts to ask for information, or to show helpful text.
 
+## What makes Note Toolbar different
+
+On phones, Obsidian lets you customize its bottom bar and editor toolbar with your favourite commands. Those toolbars can change based on where your cursor is, but not based on which note you're in, and they only run commands. Note Toolbar is for actions that change with the note, on mobile _and_ desktop:
+
+- Show different toolbars for different notes, based on file names, paths, properties, and more. A Daily Note, a project note, and a meeting note can each have their own actions.
+- Link to files, folders, websites/URIs, menus, and scripts, not just commands. Use variables to sub in the note's title or properties, so items can change with the note too.
+- Place toolbars inside your notes with callouts, below the Properties section, or in other parts of Obsidian.
+- Add a Note Toolbar command to Obsidian's ribbon, bottom bar, or editor toolbar to open the actions for the current note.
+
+See [what makes Note Toolbar different from other plugins](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/What-makes-Note-Toolbar-different-from-other-plugins%3F) in the User Guide.
+
 ## Translations 🌐
 
 Note Toolbar's UI, and Style Settings options, are also available in:
@@ -157,11 +175,11 @@ Once enabled, open Note Toolbar's settings:
 4. Exit settings, and _open a note_.
 5. Add a `notetoolbar` property. Set it to the name of your toolbar.
 
-If you want your toolbar to show _without_ using a property, try mapping a folder (like wherever your Daily Notes are stored) to your new toolbar.
+If you want your toolbar to show _without_ using a property, add a rule to show it for a folder (like wherever your Daily Notes are stored) to your new toolbar.
 
 ## Example
 
-![Example Daily Notes toolbar including Daily Notes navigation, and multiple command shortcuts](./docs/images/example_toolbar_daily_notes.png)
+![Example Daily Notes toolbar including Daily Notes navigation, and actions for the current note](./docs/images/example_toolbar_daily_notes.png)
 
 📖 [See the User Guide](https://github.com/chrisgurney/obsidian-note-toolbar/wiki) for detailed instructions, and tips, and [the discussions](https://github.com/chrisgurney/obsidian-note-toolbar/discussions/categories/show-and-tell) for examples.
 
