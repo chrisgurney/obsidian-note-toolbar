@@ -1,4 +1,4 @@
-<!-- Generated from docs/wiki/Note-Toolbar-CLI.md in the main repo. Edit there, not in the wiki. -->
+<!-- Generated from docs/wiki/Note-Toolbar-CLI.md by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->
 
 > Available in `1.31+`
 
