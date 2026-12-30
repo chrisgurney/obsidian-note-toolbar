@@ -1,4 +1,4 @@
-<!-- Generated from docs/wiki/Note-Toolbar-Callouts.md in the main repo. Edit there, not in the wiki. -->
+<!-- Generated from docs/wiki/Note-Toolbar-Callouts.md by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->
 
 **Note Toolbar Callouts** allow you to add toolbars within the content of your notes. These allow for flexibility, and using other plugins (e.g., Templater, Dataview) to generate the contents of the toolbar.
 

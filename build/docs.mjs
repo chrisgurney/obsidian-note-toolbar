@@ -136,7 +136,7 @@ async function buildDocs() {
 
     for (const file of wikiPages()) {
         // header marks the page as generated, so wiki editors edit the source
-        const header = `<!-- Generated from ${DOC_WIKI_INPUT}/${file} in the main repo. Edit there, not in the wiki. -->\n\n`;
+        const header = `<!-- Generated from ${DOC_WIKI_INPUT}/${file} by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->\n\n`;
         const pageTransform = PAGE_TRANSFORMS[file];
         if (fileInliner(
             path.join(rootDir, `${DOC_WIKI_INPUT}/${file}`),

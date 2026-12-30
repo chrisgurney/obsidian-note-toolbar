@@ -1,4 +1,4 @@
-<!-- Generated from docs/wiki/Variables.md in the main repo. Edit there, not in the wiki. -->
+<!-- Generated from docs/wiki/Variables.md by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->
 
 Variables can be used in any item and let you substitute the note's title or properties into labels, tooltips, and URIs (including links to files in your vault).
 
