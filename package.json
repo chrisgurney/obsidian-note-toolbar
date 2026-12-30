@@ -65,7 +65,7 @@
     "sortablejs": "^1.15.2"
   },
   "overrides": {
-    "minimatch": "11.0.12"
+    "minimatch": "11.0.31"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
