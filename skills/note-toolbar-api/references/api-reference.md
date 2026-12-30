@@ -1,7 +1,5 @@
 <!-- Generated from docs/dist/wiki/Note-Toolbar-API.md by build/copy-skill-references.mjs. Do not edit by hand. To update, run: npm run build:skills -->
 
-<!-- Generated from docs/wiki/Note-Toolbar-API.md by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->
-
 The Note Toolbar API can be [executed from Note Toolbar items](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/Executing-scripts) to get toolbar access, and to show UI (suggesters, prompts, menus, and modals). The latter enables Dataview JS, JS Engine, or Templater scripts to ask for information, or to show helpful text.
 
 _I would appreciate your feedback, which you can leave in [the discussions](https://github.com/chrisgurney/obsidian-note-toolbar/discussions)._

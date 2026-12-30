@@ -87,7 +87,10 @@ for (const { src, dest } of REFERENCES) {
 
     // JSON destinations are copied verbatim; a generated header would
     // corrupt the JSON. Markdown destinations get the header, as before.
-    const generated = dest.endsWith('.json') ? source : generatedNote(src) + source;
+    // Strip the source's own generated header, so references copied from
+    // generated pages carry one header, not two.
+    const body = source.replace(/^<!-- Generated from [^>]*-->\n\n/, '');
+    const generated = dest.endsWith('.json') ? source : generatedNote(src) + body;
 
     if (checkOnly) {
         let existing = null;
