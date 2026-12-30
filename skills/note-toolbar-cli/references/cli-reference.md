@@ -1,5 +1,7 @@
 <!-- Generated from docs/dist/wiki/Note-Toolbar-CLI.md by build/copy-skill-references.mjs. Do not edit by hand. To update, run: npm run build:skills -->
 
+<!-- Generated from docs/wiki/Note-Toolbar-CLI.md by build/docs.mjs. Do not edit by hand. To update, run: npm run docs -->
+
 > Available in `1.31+`
 
 The **Note Toolbar CLI** provides command-line access to create [Note Toolbar](https://github.com/chrisgurney/obsidian-note-toolbar/wiki/) toolbars and items, using [Obsidian's CLI ↗](https://obsidian.md/help/cli). This lets you control Note Toolbar from your terminal for scripting, automation, and integration with external tools.
