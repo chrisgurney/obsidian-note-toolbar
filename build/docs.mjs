@@ -135,10 +135,13 @@ async function buildDocs() {
     )) changed = true;
 
     for (const file of wikiPages()) {
+        // header marks the page as generated, so wiki editors edit the source
+        const header = `<!-- Generated from ${DOC_WIKI_INPUT}/${file} in the main repo. Edit there, not in the wiki. -->\n\n`;
+        const pageTransform = PAGE_TRANSFORMS[file];
         if (fileInliner(
             path.join(rootDir, `${DOC_WIKI_INPUT}/${file}`),
             path.join(rootDir, `${DOC_OUTPUT}/wiki/${file}`),
-            PAGE_TRANSFORMS[file],
+            (content) => header + (pageTransform ? pageTransform(content) : content),
         )) changed = true;
     }
 
