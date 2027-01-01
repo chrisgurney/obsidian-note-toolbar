@@ -91,6 +91,10 @@
     scrollbar-width: none;
 }
 
+.note-toolbar-card-items::-webkit-scrollbar {
+    display: none;
+}
+
 .note-toolbar-gallery-card-items {
     border-block-end: solid 1px var(--background-modifier-border);
     padding-bottom: 2em;

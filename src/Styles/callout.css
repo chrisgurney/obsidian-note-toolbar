@@ -334,6 +334,9 @@ body .workspace .callout[data-callout="note-toolbar"] {
         &[data-callout-metadata*="nowrap"] ul {
             flex-wrap: nowrap;
             scrollbar-width: none;
+            &::-webkit-scrollbar {
+                display: none;
+            }
             & li {
                 flex: 0 0 auto;
                 width: 200px;
@@ -343,6 +346,9 @@ body .workspace .callout[data-callout="note-toolbar"] {
             .is-mobile & {
                 flex-wrap: nowrap;
                 scrollbar-width: none;
+                &::-webkit-scrollbar {
+                    display: none;
+                }
                 & li {
                     flex: 0 0 auto;
                     width: 200px;
@@ -536,6 +542,9 @@ body .workspace .callout[data-callout="note-toolbar"] {
             flex-wrap: nowrap;
             overflow-x: auto;
             scrollbar-width: none;
+            &::-webkit-scrollbar {
+                display: none;
+            }
         }
     }
 
