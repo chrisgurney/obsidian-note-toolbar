@@ -85,6 +85,38 @@ export function isPerItemCommandId(commandId: string): boolean {
  */
 export type ItemSuggestMode = 'Default' | 'New' | 'QuickTools';
 
+/**
+ * Collects the items shown for a toolbar in scoped Quick Tools.
+ */
+export function collectQuickToolsItems(
+    toolbar: ToolbarSettings,
+    getToolbar: (uuid: string) => ToolbarSettings | undefined,
+    isVisible: (item: ToolbarItemSettings) => boolean
+): ToolbarItemSettings[] {
+    const items: ToolbarItemSettings[] = [];
+    const seenItemIds = new Set<string>();
+    const addItem = (item: ToolbarItemSettings) => {
+        if (seenItemIds.has(item.uuid) || !isVisible(item)) return;
+        if (item.linkAttr.type === ItemType.Menu && !getToolbar(item.link)) return;
+        seenItemIds.add(item.uuid);
+        items.push(item);
+    };
+
+    for (const item of toolbar.items) {
+        if (item.linkAttr.type !== ItemType.Group) {
+            addItem(item);
+            continue;
+        }
+        if (!isVisible(item)) continue;
+        const groupToolbar = getToolbar(item.link);
+        if (!groupToolbar) continue;
+        for (const groupItem of groupToolbar.items) {
+            if (groupItem.linkAttr.type !== ItemType.Group) addItem(groupItem);
+        }
+    }
+    return items;
+}
+
 export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> {
 
     private activeFile: TFile | null;
@@ -237,13 +269,15 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      * @oaram callback function to call when an item is selected
      * @param mode ItemSuggestMode to use
      * @param excludeToolbarId string ID of the toolbar to leave out of the toolbar rows (the toolbar being edited)
+     * @param quickToolsParentToolbarIds toolbar IDs to return to from Quick Tools
      */
 	constructor(
         private ntb: NoteToolbarPlugin,
         private toolbarId?: string,
         private callback?: (item: ToolbarItemSettings) => void,
         private mode: ItemSuggestMode = 'Default',
-        private excludeToolbarId?: string
+        private excludeToolbarId?: string,
+        private quickToolsParentToolbarIds: string[] = []
     ) {
 
         super(ntb.app);
@@ -312,22 +346,28 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         const lowerCaseInputStr = inputStr.trim().toLowerCase();
         const isInputEmpty = lowerCaseInputStr.length === 0;
         let sortedSuggestions: ToolbarItemSettings[] = [];
-        let toolbarsToSearch;
+        let itemsToSearch: ToolbarItemSettings[];
 
         // scope search to toolbar if applicable
         if (this.toolbarId) {
             const toolbar = this.ntb.settingsManager.getToolbarById(this.toolbarId);
-            toolbarsToSearch = toolbar ? [toolbar] : [];
+            itemsToSearch = toolbar
+                ? this.mode === 'QuickTools'
+                    ? collectQuickToolsItems(
+                        toolbar,
+                        uuid => this.ntb.settingsManager.getToolbar(uuid),
+                        item => this.isItemVisible(item)
+                    )
+                    : toolbar.items
+                : [];
         }
         else {
-            toolbarsToSearch = this.ntb.settings.toolbars
+            itemsToSearch = this.ntb.settings.toolbars.flatMap(toolbar => toolbar.items);
         }
 
         // get matching items
-        for (const toolbar of toolbarsToSearch) {
-            for (const item of toolbar.items) {
-                if (await this.isSearchMatch(item, lowerCaseInputStr)) itemSuggestions.push(item);
-            }
+        for (const item of itemsToSearch) {
+            if (await this.isSearchMatch(item, lowerCaseInputStr)) itemSuggestions.push(item);
         }
 
         if (this.mode !== 'QuickTools') {
@@ -443,6 +483,14 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
     }
 
     /**
+     * Returns true if the item is visible here.
+     */
+    private isItemVisible(item: ToolbarItemSettings): boolean {
+        const [showOnDesktop, showOnMobile, , showInMode] = this.ntb.utils.calcItemVisToggles(item.visibility);
+        return showInMode && ((Platform.isMobile && showOnMobile) || (Platform.isDesktop && showOnDesktop));
+    }
+
+    /**
      * Returns true if item matches provided search string.
      * @param item ToolbarItemSettings to check
      * @param searchString provided search string
@@ -455,11 +503,10 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
         const itemName = item.label || item.tooltip || fallbackName;
         if (itemMatchesSearch(item, fallbackName, searchString)) {
             if (this.mode === 'QuickTools') {
-                // menu and group items are containers; they can't be "used"
-                if (item.linkAttr.type === ItemType.Menu || item.linkAttr.type === ItemType.Group) return false;
-                const [showOnDesktop, showOnMobile, , showInMode] = this.ntb.utils.calcItemVisToggles(item.visibility);
-                // ...and is visible on this platform
-                if (showInMode && ((Platform.isMobile && showOnMobile) || (Platform.isDesktop && showOnDesktop))) {
+                if (item.linkAttr.type === ItemType.Group) return false;
+                if (item.linkAttr.type === ItemType.Menu &&
+                    (!this.toolbarId || !this.ntb.settingsManager.getToolbar(item.link))) return false;
+                if (this.isItemVisible(item)) {
                     // ...and does not have a var link and label/tooltip that resolves to nothing
                     if (
                         !(this.ntb.vars.hasVars(item.link) && 
@@ -789,10 +836,19 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
             case 'Backspace':
                 if (this.toolbarId && this.inputEl.value === '') {
                     this.close();
-                    const modal = new ToolbarSuggestModal(this.ntb, false, false, (toolbar: ToolbarSettings) => {
-                        this.ntb.commands.openQuickTools(toolbar.uuid);
-                    }, 'QuickTools');
-                    modal.open();
+                    const parentToolbarId = this.quickToolsParentToolbarIds[this.quickToolsParentToolbarIds.length - 1];
+                    if (parentToolbarId) {
+                        this.ntb.commands.openQuickTools(
+                            parentToolbarId,
+                            this.quickToolsParentToolbarIds.slice(0, -1)
+                        );
+                    }
+                    else {
+                        const modal = new ToolbarSuggestModal(this.ntb, false, false, (toolbar: ToolbarSettings) => {
+                            this.ntb.commands.openQuickTools(toolbar.uuid);
+                        }, 'QuickTools');
+                        modal.open();
+                    }
                 }
                 break;
             default: {
@@ -810,7 +866,7 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
      */
     onChooseSuggestion(selectedItem: ToolbarItemSettings, event: MouseEvent | KeyboardEvent) {
         this.ntb.debug("onChooseSuggestion: ", selectedItem, this.activeFile, event);
-        if (this.mode === 'QuickTools') {
+        if (this.mode === 'QuickTools' && selectedItem.linkAttr.type !== ItemType.Menu) {
             const itemName = this.cleanString(selectedItem.label || selectedItem.tooltip || selectedItem.link || '');
             void this.ntb.settingsManager.updateRecentList(LocalVar.RecentItems, itemName);
         }
@@ -826,6 +882,14 @@ export default class ItemSuggestModal extends SuggestModal<ToolbarItemSettings> 
                         itemModal.open();
                         return;
                     }
+                }
+                if (selectedItem.linkAttr.type === ItemType.Menu && this.toolbarId &&
+                    this.ntb.settingsManager.getToolbar(selectedItem.link)) {
+                    this.ntb.commands.openQuickTools(selectedItem.link, [
+                        ...this.quickToolsParentToolbarIds,
+                        this.toolbarId
+                    ]);
+                    return;
                 }
                 // fall back to handling the item
                 void this.ntb.items.handleItemLink(selectedItem, event);

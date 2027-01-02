@@ -240,9 +240,10 @@ export default class CommandManager {
     /**
      * Opens the item suggester modal for Quick Tools/Toolbars.
      * @param toolbarId optional ID of a toolbar to limit the ItemSuggestModal to show
+     * @param parentToolbarIds toolbar IDs to return to from Quick Tools
      */
-    openQuickTools(toolbarId?: string) {
-        const modal = new ItemSuggestModal(this.ntb, toolbarId, undefined, 'QuickTools');
+    openQuickTools(toolbarId?: string, parentToolbarIds: string[] = []) {
+        const modal = new ItemSuggestModal(this.ntb, toolbarId, undefined, 'QuickTools', undefined, parentToolbarIds);
         modal.open();
     }
 

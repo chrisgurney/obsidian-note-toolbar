@@ -3,9 +3,10 @@
  * Add item modal. Both now live in the modal module itself; importing it
  * pulls in the Obsidian API, which the test mocks provide.
  */
-import { ItemType } from 'Settings/NoteToolbarSettings';
-import { CREATE_ROW_DEFINITIONS, getFileFolder, isPerItemCommandId, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
-import { describe, expect, it } from 'vitest';
+import { DEFAULT_ITEM_SETTINGS, ItemType } from 'Settings/NoteToolbarSettings';
+import type { ToolbarItemSettings, ToolbarSettings } from 'Settings/NoteToolbarSettings';
+import ItemSuggestModal, { collectQuickToolsItems, CREATE_ROW_DEFINITIONS, getFileFolder, isPerItemCommandId, matchesCreateRowKeywords } from 'Settings/UI/Modals/ItemSuggestModal';
+import { describe, expect, it, vi } from 'vitest';
 
 function keywordsFor(type: ItemType): string[] {
 	const definition = CREATE_ROW_DEFINITIONS.find(def => def.type === type);
@@ -124,4 +125,173 @@ describe('getFileFolder', () => {
 		expect(getFileFolder('Meeting notes.md')).toBeUndefined();
 	});
 
+});
+
+
+describe('collectQuickToolsItems', () => {
+	function makeItem(uuid: string, type: ItemType = ItemType.Command, link = uuid): ToolbarItemSettings {
+		return {
+			...DEFAULT_ITEM_SETTINGS,
+			uuid,
+			label: uuid,
+			link,
+			linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type }
+		};
+	}
+
+	function makeToolbar(uuid: string, items: ToolbarItemSettings[]): ToolbarSettings {
+		return { uuid, name: uuid, items } as ToolbarSettings;
+	}
+
+	it('flattens a visible group in place and includes Menu items', () => {
+		const groupMenu = makeItem('group-menu', ItemType.Menu, 'menu-toolbar');
+		const groupToolbar = makeToolbar('group-toolbar', [
+			makeItem('group-first'),
+			groupMenu,
+			makeItem('nested-group', ItemType.Group, 'nested-toolbar'),
+			makeItem('group-last')
+		]);
+		const toolbar = makeToolbar('main', [
+			makeItem('before'),
+			makeItem('group', ItemType.Group, 'group-toolbar'),
+			makeItem('direct-menu', ItemType.Menu, 'menu-toolbar'),
+			makeItem('after')
+		]);
+		const toolbars = new Map([
+			[groupToolbar.uuid, groupToolbar],
+			['menu-toolbar', makeToolbar('menu-toolbar', [])],
+			['nested-toolbar', makeToolbar('nested-toolbar', [makeItem('nested-item')])]
+		]);
+
+		const items = collectQuickToolsItems(
+			toolbar,
+			uuid => toolbars.get(uuid),
+			() => true
+		);
+
+		expect(items.map(item => item.uuid)).toEqual([
+			'before',
+			'group-first',
+			'group-menu',
+			'group-last',
+			'direct-menu',
+			'after'
+		]);
+	});
+
+	it('applies group, child, and Menu visibility and skips missing toolbars', () => {
+		const groupToolbar = makeToolbar('group-toolbar', [
+			makeItem('visible-child'),
+			makeItem('hidden-child'),
+			makeItem('hidden-menu', ItemType.Menu, 'menu-toolbar'),
+			makeItem('missing-menu', ItemType.Menu, 'missing-toolbar')
+		]);
+		const toolbar = makeToolbar('main', [
+			makeItem('group', ItemType.Group, 'group-toolbar'),
+			makeItem('hidden-group', ItemType.Group, 'hidden-group-toolbar'),
+			makeItem('missing-group', ItemType.Group, 'missing-toolbar'),
+			makeItem('hidden-direct-menu', ItemType.Menu, 'menu-toolbar')
+		]);
+		const toolbars = new Map([
+			[groupToolbar.uuid, groupToolbar],
+			['hidden-group-toolbar', makeToolbar('hidden-group-toolbar', [makeItem('hidden-group-child')])],
+			['menu-toolbar', makeToolbar('menu-toolbar', [])]
+		]);
+		const hidden = new Set([
+			'hidden-child',
+			'hidden-menu',
+			'hidden-group',
+			'hidden-direct-menu'
+		]);
+
+		const items = collectQuickToolsItems(
+			toolbar,
+			uuid => toolbars.get(uuid),
+			item => !hidden.has(item.uuid)
+		);
+
+		expect(items.map(item => item.uuid)).toEqual(['visible-child']);
+	});
+
+	it('does not recurse into a self-referencing group', () => {
+		const toolbar = makeToolbar('main', [
+			makeItem('self-group', ItemType.Group, 'main'),
+			makeItem('item')
+		]);
+
+		const items = collectQuickToolsItems(
+			toolbar,
+			uuid => uuid === toolbar.uuid ? toolbar : undefined,
+			() => true
+		);
+
+		expect(items.map(item => item.uuid)).toEqual(['item']);
+	});
+});
+
+describe('Quick Tools Menu navigation', () => {
+	function makeModal(parentToolbarIds: string[] = []) {
+		const openQuickTools = vi.fn();
+		const updateRecentList = vi.fn();
+		const handleItemLink = vi.fn();
+		const modal = Object.create(ItemSuggestModal.prototype) as ItemSuggestModal;
+		Object.assign(modal as unknown as Record<string, unknown>, {
+			ntb: {
+				debug: vi.fn(),
+				commands: { openQuickTools },
+				settingsManager: {
+					getToolbar: (uuid: string) => uuid === 'menu-toolbar'
+						? { uuid, name: 'Writing tools', items: [] }
+						: undefined,
+					updateRecentList
+				},
+				items: { handleItemLink },
+				utils: { calcItemVisToggles: () => [true, true, true, true] },
+				vars: { hasVars: () => false }
+			},
+			toolbarId: 'main-toolbar',
+			mode: 'QuickTools',
+			quickToolsParentToolbarIds: parentToolbarIds,
+			activeFile: null,
+			inputEl: { value: '' },
+			close: vi.fn()
+		});
+		return { modal, openQuickTools, updateRecentList, handleItemLink };
+	}
+
+	const menuItem = {
+		...DEFAULT_ITEM_SETTINGS,
+		uuid: 'menu-item',
+		label: '',
+		tooltip: '',
+		icon: 'menu',
+		link: 'menu-toolbar',
+		linkAttr: { ...DEFAULT_ITEM_SETTINGS.linkAttr, type: ItemType.Menu }
+	} as ToolbarItemSettings;
+
+	it('matches a Menu item by its toolbar name only in scoped Quick Tools', async () => {
+		const { modal } = makeModal();
+		await expect(modal.isSearchMatch(menuItem, 'writing')).resolves.toBe(true);
+
+		Object.assign(modal as unknown as Record<string, unknown>, { toolbarId: undefined });
+		await expect(modal.isSearchMatch(menuItem, 'writing')).resolves.toBe(false);
+	});
+
+	it('drills into the referenced toolbar without recording a recent item', () => {
+		const { modal, openQuickTools, updateRecentList, handleItemLink } = makeModal(['root-toolbar']);
+
+		modal.onChooseSuggestion(menuItem, {} as MouseEvent);
+
+		expect(openQuickTools).toHaveBeenCalledWith('menu-toolbar', ['root-toolbar', 'main-toolbar']);
+		expect(updateRecentList).not.toHaveBeenCalled();
+		expect(handleItemLink).not.toHaveBeenCalled();
+	});
+
+	it('returns to the parent toolbar on back', () => {
+		const { modal, openQuickTools } = makeModal(['root-toolbar', 'parent-toolbar']);
+
+		modal.handleKeyboardSelection({ key: 'ArrowLeft' } as KeyboardEvent);
+
+		expect(openQuickTools).toHaveBeenCalledWith('parent-toolbar', ['root-toolbar']);
+	});
 });
