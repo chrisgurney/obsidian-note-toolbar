@@ -1,4 +1,4 @@
-import { COMMAND_PREFIX_ITEM, COMMAND_PREFIX_TBAR, EMPTY_TOOLBAR_ID, LocalVar, NONE_TOOLBAR_ID, t, ToggleUiStateType, ToolbarItemSettings, ToolbarSettings, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP } from "Settings/NoteToolbarSettings";
+import { COMMAND_PREFIX_ITEM, COMMAND_PREFIX_TBAR, EMPTY_TOOLBAR_ID, LocalVar, NONE_TOOLBAR_ID, PositionType, t, ToggleUiStateType, ToolbarItemSettings, ToolbarSettings, VIEW_TYPE_GALLERY, VIEW_TYPE_HELP } from "Settings/NoteToolbarSettings";
 import CommandSuggestModal from "Settings/UI/Modals/CommandSuggestModal";
 import CopyTextModal from "Settings/UI/Modals/CopyTextModal";
 import ItemSuggestModal from "Settings/UI/Modals/ItemSuggestModal";
@@ -37,6 +37,18 @@ export default class CommandManager {
             const currentToolbar = this.ntb.settingsManager.getCurrentToolbar();
             if (currentToolbar) void this.openQuickTools(currentToolbar.uuid);
         }) });
+        this.ntb.addCommand({
+            id: 'open-current-toolbar-menu',
+            name: t('command.name-current-toolbar-menu'),
+            icon: this.ntb.settings.icon,
+            checkCallback: (checking) => {
+                const [toolbar] = this.ntb.rules.getActiveToolbar();
+                if (!checking && toolbar) {
+                    void this.ntb.render.showToolbarAtPosition(toolbar, PositionType.Menu);
+                }
+                return toolbar !== undefined;
+            }
+        });
 
         this.ntb.addCommand({ id: 'open-rules', name: t('command.name-open-rules'), callback: () => this.openRules() })
         this.ntb.addCommand({ id: 'open-toolbar-suggester', name: (t('command.name-toolbar-suggester')), callback: () => this.openToolbarSuggester() });
