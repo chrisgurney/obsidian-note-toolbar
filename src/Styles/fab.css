@@ -78,8 +78,13 @@
         /* Material FAB size and margin, as on Android */
         --ntb-fab-pos-x-mobile: 16px;
         & button.cg-note-toolbar-fab {
+            align-items: center;
+            display: flex;
             inline-size: 56px;
             block-size: 56px;
+            justify-content: center;
+            /* themes pad plain buttons; keep the fixed-size box clear (#764) */
+            padding: 0;
         }
         /* iOS native controls measure 48px at a 28px inset */
         &.is-ios {

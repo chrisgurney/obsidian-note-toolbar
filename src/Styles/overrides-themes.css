@@ -18,7 +18,8 @@ body[data-ntb-csstheme="Baseline"], body[data-ntb-csstheme="Cupertino"] {
     --cg-nt-tbar-bg-color: rgba(0,0,0,0.0);
     /* theme overrides this? so reset it */
     --raised-blur: blur(2px) saturate(1.5) brightness(1.025);
-    &.is-phone {
+    /* native chrome positions the FAB itself; these offsets would double-count (#764) */
+    &.is-phone:not(.has-native-chrome) {
         --cg-nt-fab-pos-x-mobile: var(--navbar-side-offset);
         --cg-nt-fab-pos-y-mobile: var(--navbar-bottom-offset);
     }
